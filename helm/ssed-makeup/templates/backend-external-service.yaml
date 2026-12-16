@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    {{- include "ssed-makeup.labels" . | nindent 4 }}
+spec:
+  type: ExternalName
+  externalName: {{ .Values.backendProxy.externalName }}
+  ports:
+    - name: http
+      port: {{ .Values.backendProxy.port }}
+      targetPort: {{ .Values.backendProxy.port }}

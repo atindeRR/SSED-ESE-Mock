@@ -1,0 +1,89 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+pub_key_path = File.expand_path("~/.ssh/id_ed25519.pub")
+host_pub_key = File.exist?(pub_key_path) ? File.read(pub_key_path).strip : ""
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "taskflow-vm"
+
+  # Private Host-Only IP matching verify.env (VM_PUBLIC_IP=192.168.56.101)
+  config.vm.network "private_network", ip: "192.168.56.101"
+
+  # Disable default VirtualBox synced folder to avoid Guest Additions issues on Windows
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  # Copy PostgreSQL init schema into the VM over SSH
+  config.vm.provision "file", source: "../backend/db/init.sql", destination: "/tmp/init.sql"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "taskflow-vagrant-vm"
+    vb.memory = "1536"
+    vb.cpus = 2
+  end
+
+  # Base provisioning: SSH key, Docker, insecure-registry, and UFW firewall
+  config.vm.provision "setup", type: "shell", inline: <<-SHELL
+    set -e
+
+    if [ -n "#{host_pub_key}" ]; then
+      mkdir -p /home/vagrant/.ssh
+      grep -Fq "#{host_pub_key}" /home/vagrant/.ssh/authorized_keys 2>/dev/null || \
+        echo "#{host_pub_key}" >> /home/vagrant/.ssh/authorized_keys
+      chown -R vagrant:vagrant /home/vagrant/.ssh
+      chmod 700 /home/vagrant/.ssh
+      chmod 600 /home/vagrant/.ssh/authorized_keys
+    fi
+
+    mkdir -p /opt/taskflow/db
+    cp /tmp/init.sql /opt/taskflow/db/init.sql
+
+    if ! command -v docker >/dev/null 2>&1; then
+      apt-get update
+      apt-get install -y docker.io
+      systemctl enable --now docker
+    fi
+
+    usermod -aG docker vagrant
+
+    mkdir -p /etc/docker
+    echo '{"insecure-registries": ["192.168.56.1:5000"]}' > /etc/docker/daemon.json
+    systemctl restart docker
+
+    ufw allow OpenSSH
+    ufw allow 80/tcp
+    ufw --force enable
+  SHELL
+
+  # Deploy provisioning: pull from host registry (192.168.56.1:5000) and run TaskFlow
+  config.vm.provision "deploy", type: "shell", inline: <<-SHELL
+    set -e
+    docker network create taskflow-vm-net || true
+    docker rm -f tf-postgres tf-redis tf-backend tf-frontend 2>/dev/null || true
+
+    docker run -d --name tf-postgres --network taskflow-vm-net --network-alias postgres \
+      -e POSTGRES_DB=taskflow \
+      -e POSTGRES_USER=taskflow_user \
+      -e POSTGRES_PASSWORD=change_this_db_password \
+      -v /opt/taskflow/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro \
+      postgres:16-alpine
+
+    docker run -d --name tf-redis --network taskflow-vm-net --network-alias redis \
+      redis:7-alpine
+
+    sleep 5
+    docker pull 192.168.56.1:5000/ssed-backend:1.0.0
+    docker pull 192.168.56.1:5000/ssed-frontend:1.0.0
+
+    docker run -d --name tf-backend --network taskflow-vm-net --network-alias backend \
+      -e PORT=3000 \
+      -e DATABASE_URL=postgresql://taskflow_user:change_this_db_password@postgres:5432/taskflow \
+      -e REDIS_URL=redis://redis:6379 \
+      -e JWT_SECRET=vm_jwt_secret_9a8b7c6d5e4f3a2b1c \
+      192.168.56.1:5000/ssed-backend:1.0.0
+
+    docker run -d --name tf-frontend --network taskflow-vm-net -p 80:80 \
+      192.168.56.1:5000/ssed-frontend:1.0.0
+  SHELL
+end
