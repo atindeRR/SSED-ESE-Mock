@@ -106,7 +106,7 @@ function App() {
       </article>)}</div>}
     </section>
     {message && <p className="notice">{message}</p>}
-    <footer>TaskFlow · React + Express + PostgreSQL + Redis</footer>
+    <footer>TaskFlow · React + Express + PostgreSQL + Redis · Release v2.0.0</footer>
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App />);
