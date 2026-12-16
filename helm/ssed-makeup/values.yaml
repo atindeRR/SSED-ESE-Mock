@@ -1,0 +1,35 @@
+replicaCount: 3
+
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+backend:
+  image:
+    repository: localhost:5000/ssed-backend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 80
+  nodePort: 30081
+
+backendService:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+labels:
+  app.kubernetes.io/part-of: taskflow
+  app.kubernetes.io/managed-by: helm
