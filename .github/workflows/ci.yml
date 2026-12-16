@@ -33,6 +33,9 @@ jobs:
           DB_PASS=$(openssl rand -hex 16)
           JWT_KEY=$(openssl rand -hex 32)
 
+          echo "::add-mask::$DB_PASS"
+          echo "::add-mask::$JWT_KEY"
+
           cat > .env <<EOF
           POSTGRES_DB=taskflow
           POSTGRES_USER=taskflow_user
@@ -49,7 +52,8 @@ jobs:
       - name: Wait for application
         run: |
           curl --fail --retry 30 --retry-delay 2 \
-            --retry-connrefused http://127.0.0.1/health
+            --retry-all-errors --max-time 5 \
+            http://127.0.0.1/health
 
       - name: Run instructor verification
         run: bash verify.sh -c verify.env --suite lab1 -v
@@ -57,6 +61,10 @@ jobs:
       - name: Show container status
         if: always()
         run: docker compose ps
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
 
       - name: Cleanup containers
         if: always()
