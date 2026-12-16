@@ -1,5 +1,7 @@
 # Practical Lab Manual: End-to-End DevOps Deployment & Observability (Localhost Edition)
 
+> **Completed configuration files and written-question answers:** see [SUBMISSION-GUIDE.md](SUBMISSION-GUIDE.md). The guide includes the local run sequence and clearly identifies the VM/cluster actions and screenshots that must be captured on your machine.
+
 * **Course:** AI316B – Software System Engineering and DevOps (B.Tech, 5th Semester)
 * **Base Application Repository:** https://github.com/atindeRR/SSED-ESE-Mock
 * **Application:** TaskFlow (React + Express + PostgreSQL + Redis)
@@ -38,7 +40,7 @@ Follow this port map to avoid port collisions across labs:
 | **Local Docker Registry (Lab 2)** | `5000` | `localhost:5000/<image>:<tag>` |
 | **Local VM App Endpoint (Lab 2)** | `<VM-IP>:80` | Private Multipass/VirtualBox subnet |
 | **Kubernetes Service (Labs 4–5)** | `30080` (NodePort) / `8081` (port-forward) | `http://localhost:30080` |
-| **Grafana UI (Lab 6)** | `3000` | `http://localhost:3000` |
+| **Grafana UI (Lab 6)** | `3002` (host; container 3000) | `http://localhost:3002` |
 | **Prometheus UI & API (Lab 6)** | `9090` | `http://localhost:9090` |
 | **cAdvisor Metrics (Lab 6)** | `8085` | Scraped by Prometheus (maps to container port `8080`) |
 | **Node Exporter Metrics (Lab 6)** | `9100` | Scraped by Prometheus |
