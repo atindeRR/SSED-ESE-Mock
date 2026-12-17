@@ -25,6 +25,10 @@ services:
     image: ${REGISTRY:-localhost:5000}/ssed-backend:1.0.0
     restart: unless-stopped
     env_file: .env
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 3s
+      retries: 20
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -34,7 +38,7 @@ services:
     image: ${REGISTRY:-localhost:5000}/ssed-frontend:1.0.0
     restart: unless-stopped
     ports: ["${BIND_IP:-127.0.0.1}:80:80"]
-    depends_on: [backend]
+    depends_on: {backend: {condition: service_healthy}}
     networks: [app-net]
 networks:
   app-net:
