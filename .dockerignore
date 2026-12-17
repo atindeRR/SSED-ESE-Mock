@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+*.log
+node_modules
+dist
+terraform
+k8s
+helm
+monitoring
