@@ -34,7 +34,7 @@ resource "docker_container" "frontend" {
   ports {
     ip       = "127.0.0.1"
     internal = 80
-    external = 8080
+    external = 18088
   }
 }
 
