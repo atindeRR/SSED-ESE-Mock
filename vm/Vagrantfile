@@ -1,0 +1,35 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "taskflow-vm"
+  config.vm.network "private_network", ip: "192.168.56.50"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "taskflow-ubuntu-vm"
+    vb.memory = "2048"
+    vb.cpus = 1
+    vb.customize ["modifyvm", :id, "--paravirt-provider", "none"]
+  end
+
+  config.vm.synced_folder "../backend/db", "/opt/taskflow/db"
+
+  config.vm.provision "shell", inline: <<-SHELL
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -y
+    apt-get install -y docker.io ufw curl
+
+    mkdir -p /etc/docker
+    cat <<'EOF' > /etc/docker/daemon.json
+{
+  "insecure-registries": ["192.168.56.1:5050"]
+}
+EOF
+    systemctl enable docker
+    systemctl restart docker
+    usermod -aG docker vagrant
+
+    ufw allow OpenSSH
+    ufw allow 80/tcp
+    ufw --force enable
+  SHELL
+end
