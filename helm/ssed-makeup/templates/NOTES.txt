@@ -1,0 +1,7 @@
+TaskFlow has been deployed via Helm!
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Image Tag: {{ .Values.image.tag }}
+Replicas: {{ .Values.replicaCount }}
+Service: {{ include "ssed-makeup.fullname" . }}-svc (port {{ .Values.service.port }})
