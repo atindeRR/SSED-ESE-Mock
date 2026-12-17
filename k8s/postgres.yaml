@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-postgres
+  labels:
+    app: ssed-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssed-postgres
+  template:
+    metadata:
+      labels:
+        app: ssed-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: taskflow
+            - name: POSTGRES_USER
+              value: taskflow_user
+            - name: POSTGRES_PASSWORD
+              value: change_this_db_password
+          volumeMounts:
+            - name: init-sql
+              mountPath: /docker-entrypoint-initdb.d/init.sql
+              subPath: init.sql
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "taskflow_user", "-d", "taskflow"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: init-sql
+          configMap:
+            name: ssed-postgres-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssed-postgres-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
