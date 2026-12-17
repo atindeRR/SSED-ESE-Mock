@@ -1,0 +1,42 @@
+# Redis — cache tier for TaskFlow (in-cluster demo deployment).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-redis
+  labels:
+    app: ssed-redis
+    tier: cache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssed-redis
+      tier: cache
+  template:
+    metadata:
+      labels:
+        app: ssed-redis
+        tier: cache
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels:
+    app: ssed-redis
+    tier: cache
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-redis
+    tier: cache
+  ports:
+    - port: 6379
+      targetPort: 6379

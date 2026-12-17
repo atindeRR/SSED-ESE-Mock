@@ -1,0 +1,36 @@
+# Lab 6 — TaskFlow alerting rules.
+# Rule 1 (latency): fires when the p95 HTTP response time stays above 500 ms.
+# Rule 2 (downtime): fires when any scraped target stops responding (up == 0).
+# Rule 3 (errors): fires when HTTP 5xx responses are observed.
+groups:
+  - name: taskflow-alerts
+    rules:
+      - alert: TaskFlowHighResponseLatency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+          category: latency
+        annotations:
+          summary: "Elevated response time on TaskFlow backend"
+          description: "The 95th percentile HTTP request duration has been above 500ms for more than 1 minute (current p95: {{ $value }}s)."
+
+      - alert: TaskFlowServiceDown
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "TaskFlow service {{ $labels.job }} is down"
+          description: "Scrape target {{ $labels.instance }} (job {{ $labels.job }}) has been unreachable for more than 30 seconds."
+
+      - alert: TaskFlowHighHTTPErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) > 0
+        for: 2m
+        labels:
+          severity: critical
+          category: errors
+        annotations:
+          summary: "HTTP 5xx errors on TaskFlow backend"
+          description: "Server-side HTTP errors (5xx) are being returned continuously for over 2 minutes."

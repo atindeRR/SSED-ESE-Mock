@@ -1,0 +1,81 @@
+# TaskFlow backend API (image published to the local registry in Lab 2).
+#
+# Two ClusterIP Services select these Pods:
+#   * "backend"          — preserves the DNS contract baked into the frontend
+#                          image's Nginx config (proxy_pass http://backend:3000)
+#   * "ssed-backend-svc" — canonical graded backend Service name (verify.env)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-backend
+  labels:
+    app: ssed-backend
+    tier: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssed-backend
+      tier: api
+  template:
+    metadata:
+      labels:
+        app: ssed-backend
+        tier: api
+    spec:
+      containers:
+        - name: backend
+          image: localhost:5000/ssed-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-secrets
+                  key: DATABASE_URL
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-secrets
+                  key: REDIS_URL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-secrets
+                  key: JWT_SECRET
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    app: ssed-backend
+    tier: api
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-backend
+    tier: api
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssed-backend-svc
+  labels:
+    app: ssed-backend
+    tier: api
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-backend
+    tier: api
+  ports:
+    - port: 3000
+      targetPort: 3000
