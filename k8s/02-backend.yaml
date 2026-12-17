@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-backend
+  labels:
+    app: ssed-backend
+    tier: backend
+    app.kubernetes.io/part-of: taskflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssed-backend
+  template:
+    metadata:
+      labels:
+        app: ssed-backend
+        tier: backend
+    spec:
+      containers:
+        - name: backend
+          image: localhost:5000/ssed-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: taskflow-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssed-backend-svc
+  labels:
+    app: ssed-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-backend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+---
+# Alias Service matching nginx.conf's proxy_pass http://backend:3000
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    app: ssed-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-backend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000

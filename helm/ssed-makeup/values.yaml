@@ -1,0 +1,15 @@
+replicaCount: 3
+
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 80
+  # Leave nodePort unset during ephemeral sandbox tests to avoid collisions with Lab 4 (30080)
+  nodePort: null
+
+resources: {}

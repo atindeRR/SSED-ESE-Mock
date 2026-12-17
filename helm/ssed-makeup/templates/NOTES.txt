@@ -1,0 +1,6 @@
+TaskFlow Helm Release deployed!
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+Replicas: {{ .Values.replicaCount }}
+Service Port: {{ .Values.service.port }}

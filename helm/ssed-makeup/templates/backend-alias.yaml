@@ -1,0 +1,15 @@
+{{- $existing := lookup "v1" "Service" .Release.Namespace "backend" }}
+{{- if not $existing }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    {{- include "ssed-makeup.labels" . | nindent 4 }}
+spec:
+  type: ExternalName
+  externalName: backend.default.svc.cluster.local
+  ports:
+    - port: 3000
+      targetPort: 3000
+{{- end }}
