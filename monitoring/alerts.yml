@@ -1,0 +1,20 @@
+groups:
+  - name: taskflow_alerts
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Instance {{ $labels.instance }} down"
+          description: "{{ $labels.instance }} of job {{ $labels.job }} has been down for more than 1 minute."
+
+      - alert: HighScrapeLatency
+        expr: scrape_duration_seconds > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High scrape latency on {{ $labels.instance }}"
+          description: "Prometheus scrape is taking longer than 1s on {{ $labels.instance }}."
