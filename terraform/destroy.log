@@ -1,0 +1,436 @@
+[0m[1mdocker_network.app_net: Refreshing state... [id=6112d5ede7235d2c75778110dcfb4d96236167e5ae754fbd20f8bab23867a3ee][0m
+[0m[1mdocker_image.postgres: Refreshing state... [id=sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2epostgres:16-alpine][0m
+[0m[1mdocker_image.redis: Refreshing state... [id=sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fberedis:7.4-alpine][0m
+[0m[1mdocker_container.redis: Refreshing state... [id=8875dd8d9cf373012708ae47dced92fa2076d26fb6270a5a425464b1a42c2e07][0m
+[0m[1mdocker_container.postgres: Refreshing state... [id=1e5fd913b1a3c3747d5664f6a9fe344f1c930ccb900b9215448e62c77dae3492][0m
+[0m[1mdocker_container.backend: Refreshing state... [id=713a34a57cefe8ae2a790e2a767083d6d2c502e0e542bd24b446352a5742d228][0m
+[0m[1mdocker_container.frontend: Refreshing state... [id=8f1e49ce4d57f694305d333af4c0be20f79ff5233923ba89226e8b99eee63916][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [31m-[0m destroy[0m
+
+Terraform will perform the following actions:
+
+[1m  # docker_container.backend[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_container" "backend" {
+      [31m-[0m[0m attach                                      = false [90m-> null[0m[0m
+      [31m-[0m[0m command                                     = [
+          [31m-[0m[0m "npm",
+          [31m-[0m[0m "start",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m container_read_refresh_timeout_milliseconds = 15000 [90m-> null[0m[0m
+      [31m-[0m[0m cpu_shares                                  = 0 [90m-> null[0m[0m
+      [31m-[0m[0m dns                                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m dns_opts                                    = [] [90m-> null[0m[0m
+      [31m-[0m[0m dns_search                                  = [] [90m-> null[0m[0m
+      [31m-[0m[0m entrypoint                                  = [
+          [31m-[0m[0m "docker-entrypoint.sh",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m env                                         = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m group_add                                   = [] [90m-> null[0m[0m
+      [31m-[0m[0m hostname                                    = "713a34a57cef" [90m-> null[0m[0m
+      [31m-[0m[0m id                                          = "713a34a57cefe8ae2a790e2a767083d6d2c502e0e542bd24b446352a5742d228" [90m-> null[0m[0m
+      [31m-[0m[0m image                                       = "localhost:5000/ssed-backend:1.0.0" [90m-> null[0m[0m
+      [31m-[0m[0m init                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m ipc_mode                                    = "private" [90m-> null[0m[0m
+      [31m-[0m[0m log_driver                                  = "local" [90m-> null[0m[0m
+      [31m-[0m[0m log_opts                                    = {} [90m-> null[0m[0m
+      [31m-[0m[0m logs                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m max_retry_count                             = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory                                      = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory_reservation                          = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory_swap                                 = 0 [90m-> null[0m[0m
+      [31m-[0m[0m must_run                                    = true [90m-> null[0m[0m
+      [31m-[0m[0m name                                        = "taskflow-tf-backend" [90m-> null[0m[0m
+      [31m-[0m[0m network_data                                = [
+          [31m-[0m[0m {
+              [31m-[0m[0m gateway                   = "172.23.0.1"
+              [31m-[0m[0m global_ipv6_prefix_length = 0
+              [31m-[0m[0m ip_address                = "172.23.0.4"
+              [31m-[0m[0m ip_prefix_length          = 16
+              [31m-[0m[0m mac_address               = "8a:cc:97:3b:8d:f5"
+              [31m-[0m[0m network_name              = "taskflow-tf-net"
+                [90m# (2 unchanged attributes hidden)[0m[0m
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m network_mode                                = "bridge" [90m-> null[0m[0m
+      [31m-[0m[0m privileged                                  = false [90m-> null[0m[0m
+      [31m-[0m[0m publish_all_ports                           = false [90m-> null[0m[0m
+      [31m-[0m[0m read_only                                   = false [90m-> null[0m[0m
+      [31m-[0m[0m remove_volumes                              = true [90m-> null[0m[0m
+      [31m-[0m[0m restart                                     = "unless-stopped" [90m-> null[0m[0m
+      [31m-[0m[0m rm                                          = false [90m-> null[0m[0m
+      [31m-[0m[0m runtime                                     = "runc" [90m-> null[0m[0m
+      [31m-[0m[0m security_opts                               = [] [90m-> null[0m[0m
+      [31m-[0m[0m shm_size                                    = 64 [90m-> null[0m[0m
+      [31m-[0m[0m start                                       = true [90m-> null[0m[0m
+      [31m-[0m[0m stdin_open                                  = false [90m-> null[0m[0m
+      [31m-[0m[0m stop_timeout                                = 0 [90m-> null[0m[0m
+      [31m-[0m[0m storage_opts                                = {} [90m-> null[0m[0m
+      [31m-[0m[0m sysctls                                     = {} [90m-> null[0m[0m
+      [31m-[0m[0m tmpfs                                       = {} [90m-> null[0m[0m
+      [31m-[0m[0m tty                                         = false [90m-> null[0m[0m
+      [31m-[0m[0m wait                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m wait_timeout                                = 60 [90m-> null[0m[0m
+      [31m-[0m[0m working_dir                                 = "/app" [90m-> null[0m[0m
+        [90m# (7 unchanged attributes hidden)[0m[0m
+
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "project" [90m-> null[0m[0m
+          [31m-[0m[0m value = "taskflow-tf" [90m-> null[0m[0m
+        }
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "tier" [90m-> null[0m[0m
+          [31m-[0m[0m value = "api" [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m networks_advanced {
+          [31m-[0m[0m aliases      = [
+              [31m-[0m[0m "backend",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m name         = "taskflow-tf-net" [90m-> null[0m[0m
+            [90m# (3 unchanged attributes hidden)[0m[0m
+        }
+    }
+
+[1m  # docker_container.frontend[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_container" "frontend" {
+      [31m-[0m[0m attach                                      = false [90m-> null[0m[0m
+      [31m-[0m[0m command                                     = [
+          [31m-[0m[0m "nginx",
+          [31m-[0m[0m "-g",
+          [31m-[0m[0m "daemon off;",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m container_read_refresh_timeout_milliseconds = 15000 [90m-> null[0m[0m
+      [31m-[0m[0m cpu_shares                                  = 0 [90m-> null[0m[0m
+      [31m-[0m[0m dns                                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m dns_opts                                    = [] [90m-> null[0m[0m
+      [31m-[0m[0m dns_search                                  = [] [90m-> null[0m[0m
+      [31m-[0m[0m entrypoint                                  = [
+          [31m-[0m[0m "/docker-entrypoint.sh",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m env                                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m group_add                                   = [] [90m-> null[0m[0m
+      [31m-[0m[0m hostname                                    = "8f1e49ce4d57" [90m-> null[0m[0m
+      [31m-[0m[0m id                                          = "8f1e49ce4d57f694305d333af4c0be20f79ff5233923ba89226e8b99eee63916" [90m-> null[0m[0m
+      [31m-[0m[0m image                                       = "localhost:5000/ssed-frontend:1.0.0" [90m-> null[0m[0m
+      [31m-[0m[0m init                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m ipc_mode                                    = "private" [90m-> null[0m[0m
+      [31m-[0m[0m log_driver                                  = "local" [90m-> null[0m[0m
+      [31m-[0m[0m log_opts                                    = {} [90m-> null[0m[0m
+      [31m-[0m[0m logs                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m max_retry_count                             = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory                                      = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory_reservation                          = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory_swap                                 = 0 [90m-> null[0m[0m
+      [31m-[0m[0m must_run                                    = true [90m-> null[0m[0m
+      [31m-[0m[0m name                                        = "taskflow-tf-frontend" [90m-> null[0m[0m
+      [31m-[0m[0m network_data                                = [
+          [31m-[0m[0m {
+              [31m-[0m[0m gateway                   = "172.23.0.1"
+              [31m-[0m[0m global_ipv6_prefix_length = 0
+              [31m-[0m[0m ip_address                = "172.23.0.5"
+              [31m-[0m[0m ip_prefix_length          = 16
+              [31m-[0m[0m mac_address               = "fa:04:d1:53:49:55"
+              [31m-[0m[0m network_name              = "taskflow-tf-net"
+                [90m# (2 unchanged attributes hidden)[0m[0m
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m network_mode                                = "bridge" [90m-> null[0m[0m
+      [31m-[0m[0m privileged                                  = false [90m-> null[0m[0m
+      [31m-[0m[0m publish_all_ports                           = false [90m-> null[0m[0m
+      [31m-[0m[0m read_only                                   = false [90m-> null[0m[0m
+      [31m-[0m[0m remove_volumes                              = true [90m-> null[0m[0m
+      [31m-[0m[0m restart                                     = "unless-stopped" [90m-> null[0m[0m
+      [31m-[0m[0m rm                                          = false [90m-> null[0m[0m
+      [31m-[0m[0m runtime                                     = "runc" [90m-> null[0m[0m
+      [31m-[0m[0m security_opts                               = [] [90m-> null[0m[0m
+      [31m-[0m[0m shm_size                                    = 64 [90m-> null[0m[0m
+      [31m-[0m[0m start                                       = true [90m-> null[0m[0m
+      [31m-[0m[0m stdin_open                                  = false [90m-> null[0m[0m
+      [31m-[0m[0m stop_signal                                 = "SIGQUIT" [90m-> null[0m[0m
+      [31m-[0m[0m stop_timeout                                = 0 [90m-> null[0m[0m
+      [31m-[0m[0m storage_opts                                = {} [90m-> null[0m[0m
+      [31m-[0m[0m sysctls                                     = {} [90m-> null[0m[0m
+      [31m-[0m[0m tmpfs                                       = {} [90m-> null[0m[0m
+      [31m-[0m[0m tty                                         = false [90m-> null[0m[0m
+      [31m-[0m[0m wait                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m wait_timeout                                = 60 [90m-> null[0m[0m
+      [31m-[0m[0m working_dir                                 = "/" [90m-> null[0m[0m
+        [90m# (6 unchanged attributes hidden)[0m[0m
+
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "environment" [90m-> null[0m[0m
+          [31m-[0m[0m value = "local-iac" [90m-> null[0m[0m
+        }
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "project" [90m-> null[0m[0m
+          [31m-[0m[0m value = "taskflow-tf" [90m-> null[0m[0m
+        }
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "tier" [90m-> null[0m[0m
+          [31m-[0m[0m value = "web" [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m networks_advanced {
+          [31m-[0m[0m aliases      = [
+              [31m-[0m[0m "frontend",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m name         = "taskflow-tf-net" [90m-> null[0m[0m
+            [90m# (3 unchanged attributes hidden)[0m[0m
+        }
+
+      [31m-[0m[0m ports {
+          [31m-[0m[0m external = 8088 [90m-> null[0m[0m
+          [31m-[0m[0m internal = 80 [90m-> null[0m[0m
+          [31m-[0m[0m ip       = "0.0.0.0" [90m-> null[0m[0m
+          [31m-[0m[0m protocol = "tcp" [90m-> null[0m[0m
+        }
+    }
+
+[1m  # docker_container.postgres[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_container" "postgres" {
+      [31m-[0m[0m attach                                      = false [90m-> null[0m[0m
+      [31m-[0m[0m command                                     = [
+          [31m-[0m[0m "postgres",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m container_read_refresh_timeout_milliseconds = 15000 [90m-> null[0m[0m
+      [31m-[0m[0m cpu_shares                                  = 0 [90m-> null[0m[0m
+      [31m-[0m[0m dns                                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m dns_opts                                    = [] [90m-> null[0m[0m
+      [31m-[0m[0m dns_search                                  = [] [90m-> null[0m[0m
+      [31m-[0m[0m entrypoint                                  = [
+          [31m-[0m[0m "docker-entrypoint.sh",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m env                                         = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m group_add                                   = [] [90m-> null[0m[0m
+      [31m-[0m[0m hostname                                    = "1e5fd913b1a3" [90m-> null[0m[0m
+      [31m-[0m[0m id                                          = "1e5fd913b1a3c3747d5664f6a9fe344f1c930ccb900b9215448e62c77dae3492" [90m-> null[0m[0m
+      [31m-[0m[0m image                                       = "sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e" [90m-> null[0m[0m
+      [31m-[0m[0m init                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m ipc_mode                                    = "private" [90m-> null[0m[0m
+      [31m-[0m[0m log_driver                                  = "local" [90m-> null[0m[0m
+      [31m-[0m[0m log_opts                                    = {} [90m-> null[0m[0m
+      [31m-[0m[0m logs                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m max_retry_count                             = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory                                      = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory_reservation                          = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory_swap                                 = 0 [90m-> null[0m[0m
+      [31m-[0m[0m must_run                                    = true [90m-> null[0m[0m
+      [31m-[0m[0m name                                        = "taskflow-tf-postgres" [90m-> null[0m[0m
+      [31m-[0m[0m network_data                                = [
+          [31m-[0m[0m {
+              [31m-[0m[0m gateway                   = "172.23.0.1"
+              [31m-[0m[0m global_ipv6_prefix_length = 0
+              [31m-[0m[0m ip_address                = "172.23.0.3"
+              [31m-[0m[0m ip_prefix_length          = 16
+              [31m-[0m[0m mac_address               = "86:35:76:72:20:ee"
+              [31m-[0m[0m network_name              = "taskflow-tf-net"
+                [90m# (2 unchanged attributes hidden)[0m[0m
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m network_mode                                = "bridge" [90m-> null[0m[0m
+      [31m-[0m[0m privileged                                  = false [90m-> null[0m[0m
+      [31m-[0m[0m publish_all_ports                           = false [90m-> null[0m[0m
+      [31m-[0m[0m read_only                                   = false [90m-> null[0m[0m
+      [31m-[0m[0m remove_volumes                              = true [90m-> null[0m[0m
+      [31m-[0m[0m restart                                     = "unless-stopped" [90m-> null[0m[0m
+      [31m-[0m[0m rm                                          = false [90m-> null[0m[0m
+      [31m-[0m[0m runtime                                     = "runc" [90m-> null[0m[0m
+      [31m-[0m[0m security_opts                               = [] [90m-> null[0m[0m
+      [31m-[0m[0m shm_size                                    = 64 [90m-> null[0m[0m
+      [31m-[0m[0m start                                       = true [90m-> null[0m[0m
+      [31m-[0m[0m stdin_open                                  = false [90m-> null[0m[0m
+      [31m-[0m[0m stop_signal                                 = "SIGINT" [90m-> null[0m[0m
+      [31m-[0m[0m stop_timeout                                = 0 [90m-> null[0m[0m
+      [31m-[0m[0m storage_opts                                = {} [90m-> null[0m[0m
+      [31m-[0m[0m sysctls                                     = {} [90m-> null[0m[0m
+      [31m-[0m[0m tmpfs                                       = {} [90m-> null[0m[0m
+      [31m-[0m[0m tty                                         = false [90m-> null[0m[0m
+      [31m-[0m[0m wait                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m wait_timeout                                = 60 [90m-> null[0m[0m
+      [31m-[0m[0m working_dir                                 = "/" [90m-> null[0m[0m
+        [90m# (6 unchanged attributes hidden)[0m[0m
+
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "project" [90m-> null[0m[0m
+          [31m-[0m[0m value = "taskflow-tf" [90m-> null[0m[0m
+        }
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "tier" [90m-> null[0m[0m
+          [31m-[0m[0m value = "database" [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m mounts {
+          [31m-[0m[0m read_only = true [90m-> null[0m[0m
+          [31m-[0m[0m source    = "/mnt/c/Users/Aryan Bhardwaj/Desktop/chatbot/SSED-ESE-Mock/backend/db/init.sql" [90m-> null[0m[0m
+          [31m-[0m[0m target    = "/docker-entrypoint-initdb.d/init.sql" [90m-> null[0m[0m
+          [31m-[0m[0m type      = "bind" [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m networks_advanced {
+          [31m-[0m[0m aliases      = [
+              [31m-[0m[0m "postgres",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m name         = "taskflow-tf-net" [90m-> null[0m[0m
+            [90m# (3 unchanged attributes hidden)[0m[0m
+        }
+    }
+
+[1m  # docker_container.redis[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_container" "redis" {
+      [31m-[0m[0m attach                                      = false [90m-> null[0m[0m
+      [31m-[0m[0m command                                     = [
+          [31m-[0m[0m "redis-server",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m container_read_refresh_timeout_milliseconds = 15000 [90m-> null[0m[0m
+      [31m-[0m[0m cpu_shares                                  = 0 [90m-> null[0m[0m
+      [31m-[0m[0m dns                                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m dns_opts                                    = [] [90m-> null[0m[0m
+      [31m-[0m[0m dns_search                                  = [] [90m-> null[0m[0m
+      [31m-[0m[0m entrypoint                                  = [
+          [31m-[0m[0m "docker-entrypoint.sh",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m env                                         = [] [90m-> null[0m[0m
+      [31m-[0m[0m group_add                                   = [] [90m-> null[0m[0m
+      [31m-[0m[0m hostname                                    = "8875dd8d9cf3" [90m-> null[0m[0m
+      [31m-[0m[0m id                                          = "8875dd8d9cf373012708ae47dced92fa2076d26fb6270a5a425464b1a42c2e07" [90m-> null[0m[0m
+      [31m-[0m[0m image                                       = "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe" [90m-> null[0m[0m
+      [31m-[0m[0m init                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m ipc_mode                                    = "private" [90m-> null[0m[0m
+      [31m-[0m[0m log_driver                                  = "local" [90m-> null[0m[0m
+      [31m-[0m[0m log_opts                                    = {} [90m-> null[0m[0m
+      [31m-[0m[0m logs                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m max_retry_count                             = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory                                      = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory_reservation                          = 0 [90m-> null[0m[0m
+      [31m-[0m[0m memory_swap                                 = 0 [90m-> null[0m[0m
+      [31m-[0m[0m must_run                                    = true [90m-> null[0m[0m
+      [31m-[0m[0m name                                        = "taskflow-tf-redis" [90m-> null[0m[0m
+      [31m-[0m[0m network_data                                = [
+          [31m-[0m[0m {
+              [31m-[0m[0m gateway                   = "172.23.0.1"
+              [31m-[0m[0m global_ipv6_prefix_length = 0
+              [31m-[0m[0m ip_address                = "172.23.0.2"
+              [31m-[0m[0m ip_prefix_length          = 16
+              [31m-[0m[0m mac_address               = "c6:d1:70:88:77:a1"
+              [31m-[0m[0m network_name              = "taskflow-tf-net"
+                [90m# (2 unchanged attributes hidden)[0m[0m
+            },
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m network_mode                                = "bridge" [90m-> null[0m[0m
+      [31m-[0m[0m privileged                                  = false [90m-> null[0m[0m
+      [31m-[0m[0m publish_all_ports                           = false [90m-> null[0m[0m
+      [31m-[0m[0m read_only                                   = false [90m-> null[0m[0m
+      [31m-[0m[0m remove_volumes                              = true [90m-> null[0m[0m
+      [31m-[0m[0m restart                                     = "unless-stopped" [90m-> null[0m[0m
+      [31m-[0m[0m rm                                          = false [90m-> null[0m[0m
+      [31m-[0m[0m runtime                                     = "runc" [90m-> null[0m[0m
+      [31m-[0m[0m security_opts                               = [] [90m-> null[0m[0m
+      [31m-[0m[0m shm_size                                    = 64 [90m-> null[0m[0m
+      [31m-[0m[0m start                                       = true [90m-> null[0m[0m
+      [31m-[0m[0m stdin_open                                  = false [90m-> null[0m[0m
+      [31m-[0m[0m stop_timeout                                = 0 [90m-> null[0m[0m
+      [31m-[0m[0m storage_opts                                = {} [90m-> null[0m[0m
+      [31m-[0m[0m sysctls                                     = {} [90m-> null[0m[0m
+      [31m-[0m[0m tmpfs                                       = {} [90m-> null[0m[0m
+      [31m-[0m[0m tty                                         = false [90m-> null[0m[0m
+      [31m-[0m[0m wait                                        = false [90m-> null[0m[0m
+      [31m-[0m[0m wait_timeout                                = 60 [90m-> null[0m[0m
+      [31m-[0m[0m working_dir                                 = "/data" [90m-> null[0m[0m
+        [90m# (7 unchanged attributes hidden)[0m[0m
+
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "project" [90m-> null[0m[0m
+          [31m-[0m[0m value = "taskflow-tf" [90m-> null[0m[0m
+        }
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "tier" [90m-> null[0m[0m
+          [31m-[0m[0m value = "cache" [90m-> null[0m[0m
+        }
+
+      [31m-[0m[0m networks_advanced {
+          [31m-[0m[0m aliases      = [
+              [31m-[0m[0m "redis",
+            ] [90m-> null[0m[0m
+          [31m-[0m[0m name         = "taskflow-tf-net" [90m-> null[0m[0m
+            [90m# (3 unchanged attributes hidden)[0m[0m
+        }
+    }
+
+[1m  # docker_image.postgres[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_image" "postgres" {
+      [31m-[0m[0m id           = "sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2epostgres:16-alpine" [90m-> null[0m[0m
+      [31m-[0m[0m image_id     = "sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e" [90m-> null[0m[0m
+      [31m-[0m[0m keep_locally = true [90m-> null[0m[0m
+      [31m-[0m[0m name         = "postgres:16-alpine" [90m-> null[0m[0m
+      [31m-[0m[0m repo_digest  = "postgres@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e" [90m-> null[0m[0m
+    }
+
+[1m  # docker_image.redis[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_image" "redis" {
+      [31m-[0m[0m id           = "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fberedis:7.4-alpine" [90m-> null[0m[0m
+      [31m-[0m[0m image_id     = "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe" [90m-> null[0m[0m
+      [31m-[0m[0m keep_locally = true [90m-> null[0m[0m
+      [31m-[0m[0m name         = "redis:7.4-alpine" [90m-> null[0m[0m
+      [31m-[0m[0m repo_digest  = "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe" [90m-> null[0m[0m
+    }
+
+[1m  # docker_network.app_net[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_network" "app_net" {
+      [31m-[0m[0m attachable   = false [90m-> null[0m[0m
+      [31m-[0m[0m driver       = "bridge" [90m-> null[0m[0m
+      [31m-[0m[0m id           = "6112d5ede7235d2c75778110dcfb4d96236167e5ae754fbd20f8bab23867a3ee" [90m-> null[0m[0m
+      [31m-[0m[0m ingress      = false [90m-> null[0m[0m
+      [31m-[0m[0m internal     = false [90m-> null[0m[0m
+      [31m-[0m[0m ipam_driver  = "default" [90m-> null[0m[0m
+      [31m-[0m[0m ipam_options = {} [90m-> null[0m[0m
+      [31m-[0m[0m ipv6         = false [90m-> null[0m[0m
+      [31m-[0m[0m name         = "taskflow-tf-net" [90m-> null[0m[0m
+      [31m-[0m[0m options      = {
+          [31m-[0m[0m "com.docker.network.enable_ipv4" = "true"
+          [31m-[0m[0m "com.docker.network.enable_ipv6" = "false"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m scope        = "local" [90m-> null[0m[0m
+
+      [31m-[0m[0m ipam_config {
+          [31m-[0m[0m aux_address = {} [90m-> null[0m[0m
+          [31m-[0m[0m gateway     = "172.23.0.1" [90m-> null[0m[0m
+          [31m-[0m[0m subnet      = "172.23.0.0/16" [90m-> null[0m[0m
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "environment" [90m-> null[0m[0m
+          [31m-[0m[0m value = "local-iac" [90m-> null[0m[0m
+        }
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "project" [90m-> null[0m[0m
+          [31m-[0m[0m value = "taskflow-tf" [90m-> null[0m[0m
+        }
+    }
+
+[1mPlan:[0m 0 to add, 0 to change, 7 to destroy.
+[0m
+Changes to Outputs:
+  [31m-[0m[0m app_port     = 8088 [90m-> null[0m[0m
+  [31m-[0m[0m app_url      = "http://localhost:8088" [90m-> null[0m[0m
+  [31m-[0m[0m network_name = "taskflow-tf-net" [90m-> null[0m[0m
+[0m[1mdocker_container.frontend: Destroying... [id=8f1e49ce4d57f694305d333af4c0be20f79ff5233923ba89226e8b99eee63916][0m[0m
+[0m[1mdocker_container.frontend: Destruction complete after 0s[0m
+[0m[1mdocker_container.backend: Destroying... [id=713a34a57cefe8ae2a790e2a767083d6d2c502e0e542bd24b446352a5742d228][0m[0m
+[0m[1mdocker_container.backend: Destruction complete after 1s[0m
+[0m[1mdocker_container.postgres: Destroying... [id=1e5fd913b1a3c3747d5664f6a9fe344f1c930ccb900b9215448e62c77dae3492][0m[0m
+[0m[1mdocker_container.redis: Destroying... [id=8875dd8d9cf373012708ae47dced92fa2076d26fb6270a5a425464b1a42c2e07][0m[0m
+[0m[1mdocker_container.postgres: Destruction complete after 0s[0m
+[0m[1mdocker_image.postgres: Destroying... [id=sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2epostgres:16-alpine][0m[0m
+[0m[1mdocker_image.postgres: Destruction complete after 0s[0m
+[0m[1mdocker_container.redis: Destruction complete after 0s[0m
+[0m[1mdocker_image.redis: Destroying... [id=sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fberedis:7.4-alpine][0m[0m
+[0m[1mdocker_network.app_net: Destroying... [id=6112d5ede7235d2c75778110dcfb4d96236167e5ae754fbd20f8bab23867a3ee][0m[0m
+[0m[1mdocker_image.redis: Destruction complete after 0s[0m
+[0m[1mdocker_network.app_net: Destruction complete after 3s[0m
+[0m[1m[32m
+Destroy complete! Resources: 7 destroyed.
+[0m
