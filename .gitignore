@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .env
+vm/.env
+.vagrant/
 .terraform/
 *.tfstate
 *.tfstate.*
