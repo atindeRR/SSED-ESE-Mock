@@ -1,0 +1,4 @@
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE                     NOMINATED NODE   READINESS GATES
+ssed-frontend-df87c9fd5-c9qdg   1/1     Running   0          10s   10.244.0.14   ssed-lab-control-plane   <none>           <none>
+ssed-frontend-df87c9fd5-hpp4s   1/1     Running   0          43s   10.244.0.12   ssed-lab-control-plane   <none>           <none>
+ssed-frontend-df87c9fd5-hwvxv   1/1     Running   0          49s   10.244.0.11   ssed-lab-control-plane   <none>           <none>

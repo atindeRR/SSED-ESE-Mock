@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Thu, 17 Dec 2026 12:38:02 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 44
+Connection: keep-alive
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+ETag: W/"2c-d2LPyhsMk8568OcplHE1z5Ny8tA"
+
+{"status":"ok","postgres":"ok","redis":"ok"}

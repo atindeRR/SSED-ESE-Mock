@@ -1,0 +1,2 @@
+app_url = "http://localhost:8088"
+network_name = "tf-taskflow-net"

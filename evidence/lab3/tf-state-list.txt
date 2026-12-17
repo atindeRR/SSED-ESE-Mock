@@ -1,0 +1,3 @@
+docker_container.web
+docker_image.web
+docker_network.app_net

@@ -1,0 +1,7 @@
+NAME: ssed-release
+LAST DEPLOYED: Thu Dec 17 13:05:57 2026
+NAMESPACE: ssed-helm-demo
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None

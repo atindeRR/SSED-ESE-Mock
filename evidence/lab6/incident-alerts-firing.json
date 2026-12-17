@@ -1,0 +1,22 @@
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "TaskFlowBackendDown",
+          "instance": "backend:3000",
+          "job": "taskflow-backend",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "Prometheus cannot scrape taskflow-backend (up == 0).",
+          "summary": "TaskFlow backend service is down"
+        },
+        "state": "pending",
+        "activeAt": "2026-12-17T13:12:56.626350291Z",
+        "value": "0e+00"
+      }
+    ]
+  }
+}

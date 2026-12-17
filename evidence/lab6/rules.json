@@ -1,0 +1,74 @@
+{
+  "status": "success",
+  "data": {
+    "groups": [
+      {
+        "name": "taskflow-alerts",
+        "file": "/etc/prometheus/alerts.yml",
+        "rules": [
+          {
+            "state": "inactive",
+            "name": "TaskFlowHighLatency",
+            "query": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[1m]))) > 0.25",
+            "duration": 10,
+            "keepFiringFor": 0,
+            "labels": {
+              "severity": "warning"
+            },
+            "annotations": {
+              "description": "95th percentile HTTP request duration exceeded 0.25s for 10s.",
+              "summary": "Elevated HTTP response latency on TaskFlow backend"
+            },
+            "alerts": [],
+            "health": "ok",
+            "evaluationTime": 0.000574391,
+            "lastEvaluation": "2026-12-17T13:12:45.255927Z",
+            "type": "alerting"
+          },
+          {
+            "state": "inactive",
+            "name": "TaskFlowBackendDown",
+            "query": "up{job=\"taskflow-backend\"} == 0",
+            "duration": 10,
+            "keepFiringFor": 0,
+            "labels": {
+              "severity": "critical"
+            },
+            "annotations": {
+              "description": "Prometheus cannot scrape taskflow-backend (up == 0).",
+              "summary": "TaskFlow backend service is down"
+            },
+            "alerts": [],
+            "health": "ok",
+            "evaluationTime": 0.000091446,
+            "lastEvaluation": "2026-12-17T13:12:45.256513548Z",
+            "type": "alerting"
+          },
+          {
+            "state": "inactive",
+            "name": "TaskFlowHighErrorRate",
+            "query": "sum(rate(http_requests_total{status=~\"5..\"}[1m])) > 0.05",
+            "duration": 10,
+            "keepFiringFor": 0,
+            "labels": {
+              "severity": "critical"
+            },
+            "annotations": {
+              "description": "TaskFlow backend is returning HTTP 5xx responses.",
+              "summary": "Increased HTTP 5xx error rate on TaskFlow backend"
+            },
+            "alerts": [],
+            "health": "ok",
+            "evaluationTime": 0.000097277,
+            "lastEvaluation": "2026-12-17T13:12:45.256607765Z",
+            "type": "alerting"
+          }
+        ],
+        "interval": 5,
+        "limit": 0,
+        "evaluationTime": 0.000829164,
+        "lastEvaluation": "2026-12-17T13:12:45.255878701Z"
+      }
+    ]
+  }
+}

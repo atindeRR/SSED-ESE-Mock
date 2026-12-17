@@ -1,0 +1,78 @@
+[
+    {
+        "Name": "esemock_app-net",
+        "Id": "44ac22df0249571bb79c2fab2d5856d3f31e94b5176488268fd6b77963baaa16",
+        "Created": "2026-12-17T12:36:51.596303103Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.22.0.0/16",
+                    "Gateway": "172.22.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "77bdd69f0968aa0b093f30a31dc1ef31595be6af190ce8ca9346bd58ebae274c",
+            "com.docker.compose.network": "app-net",
+            "com.docker.compose.project": "esemock",
+            "com.docker.compose.version": "5.5.1"
+        },
+        "Containers": {
+            "3a1ebd199af18cd2dce62932f4a416f5372e7467ebd7cbb61cdd59b61ee5d555": {
+                "Name": "esemock-frontend-1",
+                "EndpointID": "416bc8223877de95ecef86d9170bcdf8b56ae10288947d2611a5c3e38e32a0be",
+                "MacAddress": "3e:f2:cc:78:ee:00",
+                "IPv4Address": "172.22.0.5/16",
+                "IPv6Address": ""
+            },
+            "7fb789cbd05c21582d7fb898d0975e2db4fb3259086e26497edc5624aff3e247": {
+                "Name": "esemock-redis-1",
+                "EndpointID": "a5b6148e52e522f67b42aa487c4d07f099b89f111b89e91660d6d50ef565f354",
+                "MacAddress": "ea:b7:ab:34:de:9e",
+                "IPv4Address": "172.22.0.2/16",
+                "IPv6Address": ""
+            },
+            "901d098df9cef8b22689fa871058aea5a808eb4cd259138d5b06afd15adb41ab": {
+                "Name": "esemock-backend-1",
+                "EndpointID": "9c638c3dc8b6b07e475d81d06a180565cfaf83d65c880168f005fad622f99c57",
+                "MacAddress": "86:5f:f6:f1:29:a4",
+                "IPv4Address": "172.22.0.4/16",
+                "IPv6Address": ""
+            },
+            "b63ed8e890ffe2017ee9542c7c1b3da7835115c380d37df7ef73d59db6b094f5": {
+                "Name": "esemock-postgres-1",
+                "EndpointID": "2c19c80d4b92567d161d33d90692bf48b7a79f43bc835556ce6a9648b72e1ccd",
+                "MacAddress": "ca:b6:0f:bc:09:55",
+                "IPv4Address": "172.22.0.3/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.22.0.0/16": {
+                        "IPsInUse": 7,
+                        "DynamicIPsAvailable": 65529
+                    }
+                }
+            }
+        }
+    }
+]
