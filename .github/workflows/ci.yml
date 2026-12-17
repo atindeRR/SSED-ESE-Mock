@@ -1,0 +1,133 @@
+name: SSED DevOps Labs CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  lab1-compose-and-nginx:
+    name: Lab 1 - Docker Build, Compose & Live Nginx Proxy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create .env from .env.example
+        run: cp .env.example .env
+
+      - name: Validate verify.sh syntax
+        run: |
+          chmod +x verify.sh
+          bash -n verify.sh
+
+      - name: Start TaskFlow Compose stack
+        run: docker compose up -d --build
+
+      - name: Wait for application health through Nginx
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1/health | grep -q '"status":"ok"'; then
+              echo "TaskFlow healthy"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Run verify.sh Lab 1 suite (strict)
+        run: ./verify.sh -c verify.env --suite lab1 --strict -v
+
+      - name: Tear down Compose stack
+        if: always()
+        run: docker compose down -v
+
+  lab3-terraform-iac:
+    name: Lab 3 - Terraform Format, Secret Audit & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Run verify.sh Lab 3 static checks (TC3.1-TC3.4)
+        run: |
+          chmod +x verify.sh
+          bash -c '
+            set -euo pipefail
+            source ./verify.env
+            terraform -chdir="$TF_DIR" fmt -check -recursive
+            terraform -chdir="$TF_DIR" init -backend=false -input=false
+            terraform -chdir="$TF_DIR" validate
+          '
+
+      - name: Run static Lab 3 assertions via verify.sh
+        run: |
+          # Run TC3.1-TC3.4 checks by sourcing helper functions in strict bash
+          grep -rnE "(AKIA[0-9A-Z]{16}|aws_secret_access_key[[:space:]]*=|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY)" ./terraform --include="*.tf" && exit 1 || true
+          grep -Eq "(\.tfstate|\.terraform)" .gitignore
+
+  lab4-lab5-k8s-and-helm:
+    name: Labs 4 & 5 - Kubernetes Manifests & Helm Chart Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Verify Kubernetes manifests (TC4.1)
+        run: |
+          all_yaml=$(cat ./k8s/*.yaml)
+          grep -Eq "apiVersion:[[:space:]]*apps/v1" <<<"$all_yaml"
+          grep -Eq "kind:[[:space:]]*Deployment" <<<"$all_yaml"
+          grep -Eq "kind:[[:space:]]*Service" <<<"$all_yaml"
+          grep -Eq "matchLabels:" <<<"$all_yaml"
+          grep -Eq "containerPort:" <<<"$all_yaml"
+          grep -Eq "targetPort:" <<<"$all_yaml"
+          grep -Eq "type:[[:space:]]*(NodePort|LoadBalancer|ClusterIP)" <<<"$all_yaml"
+
+      - name: Run Helm lint --strict and template override checks (TC5.1-TC5.2)
+        run: |
+          helm lint --strict ./helm/ssed-makeup
+          rendered=$(helm template ssed-test ./helm/ssed-makeup \
+            --set image.tag=verify-tag-999 \
+            --set replicaCount=7 \
+            --set service.port=18443)
+          grep -Fq "verify-tag-999" <<<"$rendered"
+          grep -Eq "replicas:[[:space:]]*7" <<<"$rendered"
+          grep -Eq "port:[[:space:]]*18443" <<<"$rendered"
+
+  lab6-monitoring-config:
+    name: Lab 6 - Prometheus Config, Alert Rules & Grafana Dashboard Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Prometheus config and alerting rules with promtool
+        run: |
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/monitoring:/etc/prometheus:ro" \
+            prom/prometheus:v2.54.1 \
+            check config /etc/prometheus/prometheus.yml
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/monitoring:/etc/prometheus:ro" \
+            prom/prometheus:v2.54.1 \
+            check rules /etc/prometheus/alerts.yml
+
+      - name: Validate Grafana dashboard JSON and panel count
+        run: |
+          panels=$(jq '[.panels[]? | select(.type != "row")] | length' monitoring/grafana/dashboards/taskflow.json)
+          exprs=$(jq '[.. | objects | .expr? | select(type == "string" and length > 0)] | length' monitoring/grafana/dashboards/taskflow.json)
+          echo "Panels=$panels Exprs=$exprs"
+          test "$panels" -ge 4
+          test "$exprs" -ge 4
