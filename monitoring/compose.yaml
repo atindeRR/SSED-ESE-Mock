@@ -1,0 +1,39 @@
+name: taskflow-monitoring
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=24h]
+    ports: ['127.0.0.1:9090:9090']
+    networks: [default, app]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - metrics:/prometheus
+  node-exporter:
+    image: prom/node-exporter:latest
+    pid: host
+    command: [--path.rootfs=/host]
+    ports: ['127.0.0.1:9100:9100']
+    volumes: ['/:/host:ro']
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    ports: ['127.0.0.1:8085:8080']
+    volumes:
+      - /:/rootfs:ro
+      - /sys:/sys:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker:/var/lib/docker:ro
+  grafana:
+    image: grafana/grafana:latest
+    ports: ['127.0.0.1:3000:3000']
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/etc/taskflow:ro
+      - grafana:/var/lib/grafana
+networks:
+  app:
+    external: true
+    name: ssed-ese-mock_app-net
+volumes:
+  grafana:
+  metrics:

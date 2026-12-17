@@ -1,0 +1,9 @@
+{{- if .Values.backendHost }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  type: ExternalName
+  externalName: {{ .Values.backendHost | quote }}
+{{- end }}

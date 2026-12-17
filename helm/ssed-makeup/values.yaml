@@ -1,0 +1,8 @@
+replicaCount: 3
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+service:
+  port: 80
+# The bundled Nginx config resolves 'backend' in the release namespace.
+backendHost: ssed-backend-svc.default.svc.cluster.local

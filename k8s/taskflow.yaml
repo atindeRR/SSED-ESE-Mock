@@ -1,0 +1,100 @@
+apiVersion: v1
+kind: Service
+metadata: {name: ssed-backend-svc}
+spec:
+  type: ClusterIP
+  selector: {app: ssed-backend}
+  ports: [{port: 3000, targetPort: 3000}]
+---
+# The published Nginx configuration resolves backend:3000 at startup.
+apiVersion: v1
+kind: Service
+metadata: {name: backend}
+spec:
+  type: ExternalName
+  externalName: ssed-backend-svc.default.svc.cluster.local
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ssed-backend}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: ssed-backend}
+  template:
+    metadata:
+      labels: {app: ssed-backend}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 5432}]
+          env:
+            - {name: POSTGRES_USER, value: taskflow_user}
+            - {name: POSTGRES_DB, value: taskflow}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: ssed-auth, key: POSTGRES_PASSWORD}
+          volumeMounts:
+            - {name: init, mountPath: /docker-entrypoint-initdb.d}
+            - {name: data, mountPath: /var/lib/postgresql/data}
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 6379}]
+        - name: api
+          image: localhost:5000/ssed-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 3000}]
+          envFrom:
+            - secretRef: {name: ssed-auth}
+          env:
+            - name: DATABASE_URL
+              value: postgresql://taskflow_user:$(POSTGRES_PASSWORD)@127.0.0.1:5432/taskflow
+            - {name: REDIS_URL, value: 'redis://127.0.0.1:6379'}
+          readinessProbe:
+            httpGet: {path: /health, port: 3000}
+            periodSeconds: 3
+      volumes:
+        - name: init
+          configMap: {name: ssed-init}
+        - name: data
+          persistentVolumeClaim: {claimName: ssed-postgres}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ssed-postgres}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ssed-frontend}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: ssed-frontend}
+  template:
+    metadata:
+      labels: {app: ssed-frontend}
+    spec:
+      containers:
+        - name: nginx
+          image: localhost:5000/ssed-frontend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 80}]
+          readinessProbe:
+            httpGet: {path: /, port: 80}
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ssed-frontend-svc}
+spec:
+  type: NodePort
+  selector: {app: ssed-frontend}
+  ports: [{port: 80, targetPort: 80, nodePort: 30080}]
