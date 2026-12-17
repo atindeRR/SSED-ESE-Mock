@@ -1,0 +1,31 @@
+replicaCount: 3
+
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 80
+
+backend:
+  replicaCount: 1
+  image:
+    repository: localhost:5000/ssed-backend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    port: 3000
+
+postgres:
+  image: postgres:16-alpine
+  db: taskflow
+  user: taskflow_user
+  password: taskflow_k8s_pass
+
+redis:
+  image: redis:7-alpine
+
+jwtSecret: k8s-local-taskflow-jwt-secret
