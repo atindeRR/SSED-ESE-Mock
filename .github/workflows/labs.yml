@@ -1,0 +1,78 @@
+name: TaskFlow strict verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  labs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install lab tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils genisoimage acl seabios
+          mkdir -p "$HOME/.local/bin"
+          curl --retry 4 -fsSL https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64 -o "$HOME/.local/bin/kind"
+          chmod +x "$HOME/.local/bin/kind"
+          curl --retry 4 -fsSL https://get.helm.sh/helm-v3.17.3-linux-amd64.tar.gz | tar xz -C "$HOME/.local/bin" --strip-components=1 linux-amd64/helm
+          curl --retry 4 -fsSL https://releases.hashicorp.com/terraform/1.10.5/terraform_1.10.5_linux_amd64.zip -o /tmp/tf.zip
+          unzip -o /tmp/tf.zip terraform -d "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Boot isolated Ubuntu guest
+        run: bash ci/guest.sh
+      - name: Build and publish images, start Compose and monitoring
+        run: |
+          umask 077
+          sed -e "s/change_this_db_password/$(openssl rand -hex 24)/g" -e "s/replace_with_a_long_random_secret/$(openssl rand -hex 32)/g" .env.example > .env
+          docker run -d --name local-registry -p 127.0.0.1:5000:5000 registry:2
+          docker compose build
+          docker compose push frontend backend
+          docker build --build-arg VERSION=2.0.0 -t localhost:5000/ssed-frontend:2.0.0 frontend
+          docker push localhost:5000/ssed-frontend:2.0.0
+          docker compose -f docker-compose.yml -f monitoring.yml up -d --no-build
+          curl -fsS --retry 12 --retry-all-errors --retry-delay 3 localhost/health
+      - name: Provision live Terraform resources
+        run: |
+          terraform -chdir=terraform init -input=false
+          terraform -chdir=terraform plan -out=ci.plan
+          terraform -chdir=terraform apply ci.plan
+      - name: Deploy Kind and verify recovery
+        run: |
+          bash cluster.sh
+          bash load-kind.sh ssed-frontend:2.0.0
+          helm lint --strict helm/ssed-makeup
+      - name: Deploy to the private Ubuntu VM
+        run: |
+          sed -i 's|^VM_PUBLIC_IP=.*|VM_PUBLIC_IP="192.168.56.42"|;s|^VM_SSH_KEY=.*|VM_SSH_KEY="/tmp/taskflow-key"|;s|^GRAFANA_URL=.*|GRAFANA_URL="http://127.0.0.1:3002"|' verify.env
+          timeout 600 bash -c 'until ssh -i /tmp/taskflow-key -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=4 ubuntu@192.168.56.42 "docker info >/dev/null && sudo ufw status | grep -q active"; do sleep 8; done'
+          bash virtualbox-deploy.sh
+      - name: Grade all six labs with the original verifier
+        run: |
+          test "$(git hash-object verify.sh)" = 4f8b1ceec9b17f19294e77244096ef26fea29ab5
+          bash verify.sh -c verify.env --suite all --allow-destructive --strict --json report.json --junit junit.xml
+          jq -e '.summary | .failed == 0 and .skipped == 0 and .points_earned == .points_possible' report.json
+          jq -r '.summary | "Score \(.points_earned)/\(.points_possible) · \(.passed) passed · \(.failed) failed · \(.skipped) skipped"' report.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish grading reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strict-reports
+          path: |
+            report.json
+            junit.xml
+          if-no-files-found: warn
+      - name: Inspect failed deployment
+        if: failure()
+        run: |
+          docker ps -a
+          kubectl get pods -A || true
+          grep -E 'Failed|Error|Err:|panic|unreachable|finished at' /tmp/guest.log | tail -20 || true
+      - name: Tear down Terraform resources
+        if: always() && hashFiles('terraform/terraform.tfstate') != ''
+        run: terraform -chdir=terraform destroy -auto-approve -input=false

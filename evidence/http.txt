@@ -1,0 +1,2 @@
+http://192.168.56.42/ TaskFlow v1.0.0 {"status":"ok","postgres":"ok","redis":"ok"}
+http://127.0.0.1:8081/ TaskFlow v1.0.0 {"status":"ok","postgres":"ok","redis":"ok"}

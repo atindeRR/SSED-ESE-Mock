@@ -1,0 +1,13 @@
+groups:
+  - name: taskflow
+    rules:
+      - alert: SlowResponse
+        expr: histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket[1m]))) > 0.5
+        for: 30s
+        annotations:
+          summary: TaskFlow p95 latency exceeds 500 ms
+      - alert: BackendDown
+        expr: up{job="taskflow"} == 0
+        for: 15s
+        annotations:
+          summary: Prometheus cannot scrape the TaskFlow API
