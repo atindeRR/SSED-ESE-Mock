@@ -1,0 +1,329 @@
+name: SSED-ESE-Mock CI/CD (Labs 1-4)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE_TAG: "1.0.0"
+
+jobs:
+  lab1-docker-compose:
+    name: Lab 1 — Docker Compose & Nginx
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare .env from .env.example
+        shell: bash
+        env:
+          DB_PASS: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          cp .env.example .env
+          if [ -n "$DB_PASS" ]; then
+            sed -i "s|change_this_db_password|${DB_PASS}|g" .env
+          fi
+
+      - name: Build and start Docker Compose stack
+        shell: bash
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:80/health >/dev/null 2>&1; then
+              echo "TaskFlow healthy:"
+              curl -sS http://127.0.0.1:80/health
+              echo ""
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Push images to Docker Hub (shashi3669)
+        if: github.event_name != 'pull_request' && env.DOCKERHUB_USER != '' && env.DOCKERHUB_TOK != ''
+        shell: bash
+        env:
+          DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOK: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOK" | docker login -u "$DOCKERHUB_USER" --password-stdin
+          docker tag localhost:5000/ssed-frontend:${IMAGE_TAG} "${DOCKERHUB_USER}/ssed-frontend:${IMAGE_TAG}"
+          docker tag localhost:5000/ssed-backend:${IMAGE_TAG} "${DOCKERHUB_USER}/ssed-backend:${IMAGE_TAG}"
+          docker push "${DOCKERHUB_USER}/ssed-frontend:${IMAGE_TAG}"
+          docker push "${DOCKERHUB_USER}/ssed-backend:${IMAGE_TAG}"
+          docker logout
+
+      - name: Run Lab 1 verification
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x verify.sh
+          ./verify.sh -c verify.env --suite lab1 -v --json report-lab1.json | tee verify-lab1.log
+
+      - name: Publish Lab 1 Job Summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### Lab 1 — Docker Compose & Nginx" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f report-lab1.json ]; then
+            PASSED=$(jq '[.tests[] | select(.status=="PASS")] | length' report-lab1.json)
+            TOTAL=$(jq '.tests | length' report-lab1.json)
+            SCORE=$(jq -r '"\(.summary.points_earned) / \(.summary.points_possible) (\(.summary.percentage)%)"' report-lab1.json 2>/dev/null || echo "N/A")
+            echo "- **Passed / Total:** ${PASSED} / ${TOTAL}" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Score:** ${SCORE}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 15 verify-lab1.log >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Lab 1 verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab1-verification-logs
+          path: |
+            verify-lab1.log
+            report-lab1.json
+
+      - name: Tear down Lab 1 containers
+        if: always()
+        shell: bash
+        run: docker compose down -v || true
+
+  lab2-registry-and-vm:
+    name: Lab 2 — Docker Registry & VM Deployment
+    runs-on: [self-hosted, ssed-vm]
+    if: github.actor == 'ShashiRanjan123-gif'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure local registry is running and push images
+        shell: powershell
+        run: |
+          $running = docker ps --format '{{.Names}}'
+          if (-not ($running -contains 'local-registry')) {
+            docker rm -f local-registry 2>$null
+            docker run -d -p 5000:5000 --restart unless-stopped --name local-registry registry:2
+          }
+          docker build -t "localhost:5000/ssed-frontend:$env:IMAGE_TAG" ./frontend
+          docker build -t "localhost:5000/ssed-backend:$env:IMAGE_TAG" ./backend
+          docker push "localhost:5000/ssed-frontend:$env:IMAGE_TAG"
+          docker push "localhost:5000/ssed-backend:$env:IMAGE_TAG"
+
+      - name: Push images to Docker Hub (shashi3669)
+        if: env.DOCKERHUB_USER != '' && env.DOCKERHUB_TOK != ''
+        shell: powershell
+        env:
+          DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOK: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          $env:DOCKERHUB_TOK | docker login -u $env:DOCKERHUB_USER --password-stdin
+          docker tag "localhost:5000/ssed-frontend:$env:IMAGE_TAG" "$($env:DOCKERHUB_USER)/ssed-frontend:$env:IMAGE_TAG"
+          docker tag "localhost:5000/ssed-backend:$env:IMAGE_TAG" "$($env:DOCKERHUB_USER)/ssed-backend:$env:IMAGE_TAG"
+          docker push "$($env:DOCKERHUB_USER)/ssed-frontend:$env:IMAGE_TAG"
+          docker push "$($env:DOCKERHUB_USER)/ssed-backend:$env:IMAGE_TAG"
+          docker logout
+
+      - name: Run Lab 2 verification
+        shell: powershell
+        run: |
+          $env:PATH = "$env:USERPROFILE\bin;$env:PATH"
+          & "C:\Program Files\Git\bin\bash.exe" -c "set -o pipefail; chmod +x verify.sh; ./verify.sh -c verify.env --suite lab2 -v --json report-lab2.json | tee verify-lab2.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish Lab 2 Job Summary
+        if: always()
+        shell: powershell
+        run: |
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "### Lab 2 - Docker Registry and VM Deployment"
+          if (Test-Path report-lab2.json) {
+            $r = Get-Content report-lab2.json -Raw | ConvertFrom-Json
+            $passed = @($r.tests | Where-Object { $_.status -eq 'PASS' }).Count
+            $total = @($r.tests).Count
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- **Passed / Total:** $passed / $total"
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- **Score:** $($r.summary.points_earned) / $($r.summary.points_possible) ($($r.summary.percentage)%)"
+          }
+          if (Test-Path verify-lab2.log) {
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '```'
+            Get-Content verify-lab2.log -Tail 15 | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '```'
+          }
+
+      - name: Upload Lab 2 verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab2-verification-logs
+          path: |
+            verify-lab2.log
+            report-lab2.json
+
+  lab3-terraform:
+    name: Lab 3 — Terraform IaC
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+          terraform_wrapper: false
+
+      - name: Build local Docker images for Terraform
+        shell: bash
+        run: |
+          docker build -t localhost:5000/ssed-frontend:${IMAGE_TAG} ./frontend
+          docker build -t localhost:5000/ssed-backend:${IMAGE_TAG} ./backend
+
+      - name: Terraform fmt, init, validate, apply, idempotency, destroy
+        shell: bash
+        env:
+          TF_VAR_db_password: ${{ secrets.POSTGRES_PASSWORD || 'tf_ci_db_pass' }}
+          TF_VAR_jwt_secret: "tf_ci_jwt_secret_change_me"
+        run: |
+          set -o pipefail
+          terraform -chdir=./terraform fmt -check -recursive
+          terraform -chdir=./terraform init -input=false -no-color
+          terraform -chdir=./terraform validate
+          terraform -chdir=./terraform apply -auto-approve -input=false -no-color
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1; then
+              curl -sS http://127.0.0.1:8080/health
+              echo ""
+              break
+            fi
+            sleep 2
+          done
+          terraform -chdir=./terraform plan -detailed-exitcode -input=false -no-color
+          terraform -chdir=./terraform destroy -auto-approve -input=false -no-color 2>&1 | tee ./terraform/destroy.log
+
+      - name: Run Lab 3 verification
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x verify.sh
+          ./verify.sh -c verify.env --suite lab3 -v --json report-lab3.json | tee verify-lab3.log
+
+      - name: Publish Lab 3 Job Summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### Lab 3 — Terraform IaC" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f report-lab3.json ]; then
+            PASSED=$(jq '[.tests[] | select(.status=="PASS")] | length' report-lab3.json)
+            TOTAL=$(jq '.tests | length' report-lab3.json)
+            SKIPPED=$(jq '[.tests[] | select(.status=="SKIP")] | length' report-lab3.json)
+            SCORE=$(jq -r '"\(.summary.points_earned) / \(.summary.points_possible) (\(.summary.percentage)%)"' report-lab3.json 2>/dev/null || echo "N/A")
+            echo "- **Passed / Total:** ${PASSED} / ${TOTAL} (Skipped: ${SKIPPED})" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Score:** ${SCORE}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 15 verify-lab3.log >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Lab 3 verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab3-verification-logs
+          path: |
+            verify-lab3.log
+            report-lab3.json
+            terraform/destroy.log
+
+  lab4-kubernetes:
+    name: Lab 4 — Kubernetes (Kind)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Kind and create cluster
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/kind" https://kind.sigs.k8s.io/dl/v0.25.0/kind-linux-amd64
+          chmod +x "$HOME/.local/bin/kind"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          cat <<'EOF' > /tmp/kind-config.yaml
+          kind: Cluster
+          apiVersion: kind.x-k8s.io/v1alpha4
+          nodes:
+            - role: control-plane
+              extraPortMappings:
+                - containerPort: 30080
+                  hostPort: 30080
+                  protocol: TCP
+          EOF
+          "$HOME/.local/bin/kind" create cluster --name ssed-k8s --config /tmp/kind-config.yaml
+
+      - name: Build and load Docker images into Kind
+        shell: bash
+        run: |
+          docker build -t localhost:5000/ssed-frontend:${IMAGE_TAG} ./frontend
+          docker build -t localhost:5000/ssed-backend:${IMAGE_TAG} ./backend
+          docker pull --platform linux/amd64 postgres:16-alpine
+          docker pull --platform linux/amd64 redis:7-alpine
+          docker save --platform linux/amd64 -o /tmp/k8s-images.tar \
+            localhost:5000/ssed-frontend:${IMAGE_TAG} \
+            localhost:5000/ssed-backend:${IMAGE_TAG} \
+            postgres:16-alpine \
+            redis:7-alpine
+          "$HOME/.local/bin/kind" load image-archive /tmp/k8s-images.tar --name ssed-k8s
+          rm -f /tmp/k8s-images.tar
+
+      - name: Deploy Kubernetes manifests and wait for rollout
+        shell: bash
+        run: |
+          kubectl apply -f ./k8s
+          kubectl rollout status deployment/postgres --timeout=120s
+          kubectl rollout status deployment/redis --timeout=120s
+          kubectl rollout status deployment/ssed-backend --timeout=120s
+          kubectl rollout status deployment/ssed-frontend --timeout=120s
+          kubectl get pods -o wide
+          kubectl get svc
+
+      - name: Run Lab 4 verification (including self-healing chaos test)
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x verify.sh
+          ./verify.sh -c verify.env --suite lab4 --allow-destructive -v --json report-lab4.json | tee verify-lab4.log
+
+      - name: Publish Lab 4 Job Summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### Lab 4 — Kubernetes (Kind)" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f report-lab4.json ]; then
+            PASSED=$(jq '[.tests[] | select(.status=="PASS")] | length' report-lab4.json)
+            TOTAL=$(jq '.tests | length' report-lab4.json)
+            SCORE=$(jq -r '"\(.summary.points_earned) / \(.summary.points_possible) (\(.summary.percentage)%)"' report-lab4.json 2>/dev/null || echo "N/A")
+            echo "- **Passed / Total:** ${PASSED} / ${TOTAL}" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Score:** ${SCORE}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 15 verify-lab4.log >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Lab 4 verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab4-verification-logs
+          path: |
+            verify-lab4.log
+            report-lab4.json
+
+      - name: Delete Kind cluster
+        if: always()
+        shell: bash
+        run: kind delete cluster --name ssed-k8s || true
