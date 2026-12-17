@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-ag-frontend
+  labels:
+    app: ssed-ag-frontend
+    tier: frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ssed-ag-frontend
+  template:
+    metadata:
+      labels:
+        app: ssed-ag-frontend
+        tier: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: localhost:5000/ssed-antigravity-frontend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
