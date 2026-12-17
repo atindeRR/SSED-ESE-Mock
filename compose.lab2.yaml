@@ -1,0 +1,38 @@
+services:
+  frontend:
+    image: 192.168.56.1:5000/ssed-frontend:1.0.0
+    ports: ["80:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+  backend:
+    image: 192.168.56.1:5000/ssed-backend:1.0.0
+    environment:
+      DATABASE_URL: postgresql://taskflow_user:${POSTGRES_PASSWORD:?required}@postgres:5432/taskflow
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?required}
+      PORT: 3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: taskflow
+      POSTGRES_USER: taskflow_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, localhost, -U, taskflow_user, -d, taskflow]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+volumes:
+  pgdata:

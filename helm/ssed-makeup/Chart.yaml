@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ssed-makeup
+description: TaskFlow frontend using the existing Lab 4 API
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

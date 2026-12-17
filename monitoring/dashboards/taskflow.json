@@ -1,0 +1,18 @@
+{
+  "uid":"taskflow", "title":"TaskFlow Overview", "schemaVersion":39,
+  "refresh":"5s", "time":{"from":"now-15m","to":"now"},
+  "panels":[
+    {"id":1,"type":"timeseries","title":"Requests / second","gridPos":{"x":0,"y":0,"w":12,"h":8},
+     "targets":[{"refId":"A","expr":"sum(rate(http_requests_total{job=\"taskflow\"}[1m]))"}]},
+    {"id":2,"type":"timeseries","title":"P95 latency (seconds)","gridPos":{"x":12,"y":0,"w":12,"h":8},
+     "targets":[{"refId":"A","expr":"histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"taskflow\"}[1m])))"}]},
+    {"id":3,"type":"timeseries","title":"HTTP 5xx / second","gridPos":{"x":0,"y":8,"w":12,"h":8},
+     "targets":[{"refId":"A","expr":"sum(rate(http_requests_total{job=\"taskflow\",status=~\"5..\"}[1m])) or (0 * sum(up{job=\"taskflow\"} == 1))"}]},
+    {"id":4,"type":"timeseries","title":"Backend available (1 = up)","gridPos":{"x":12,"y":8,"w":12,"h":8},
+     "targets":[{"refId":"A","expr":"up{job=\"taskflow\"}"}]},
+    {"id":5,"type":"timeseries","title":"Docker host CPU used (%)","gridPos":{"x":0,"y":16,"w":12,"h":8},
+     "targets":[{"refId":"A","expr":"100 * (1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m])))"}]},
+    {"id":6,"type":"timeseries","title":"Docker host memory used (%)","gridPos":{"x":12,"y":16,"w":12,"h":8},
+     "targets":[{"refId":"A","expr":"100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)"}]}
+  ]
+}
