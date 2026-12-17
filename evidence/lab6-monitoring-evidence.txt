@@ -1,0 +1,48 @@
+﻿=== Monitoring Containers ===
+NAME                         IMAGE                              COMMAND                  SERVICE         CREATED          STATUS                    PORTS
+monitoring-cadvisor-1        gcr.io/cadvisor/cadvisor:v0.49.1   "/usr/bin/cadvisor -…"   cadvisor        34 minutes ago   Up 34 minutes (healthy)   0.0.0.0:8085->8080/tcp, [::]:8085->8080/tcp
+monitoring-grafana-1         grafana/grafana:11.3.0             "/run.sh"                grafana         34 minutes ago   Up 34 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+monitoring-node-exporter-1   prom/node-exporter:v1.8.2          "/bin/node_exporter"     node-exporter   34 minutes ago   Up 34 minutes             0.0.0.0:9100->9100/tcp, [::]:9100->9100/tcp
+monitoring-prometheus-1      prom/prometheus:v2.55.1            "/bin/prometheus --c…"   prometheus      34 minutes ago   Up 34 minutes             0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+
+=== Prometheus Targets ===
+[
+  {
+    "job": "cadvisor",
+    "instance": "cadvisor:8080",
+    "health": "up"
+  },
+  {
+    "job": "node-exporter",
+    "instance": "node-exporter:9100",
+    "health": "up"
+  },
+  {
+    "job": "prometheus",
+    "instance": "localhost:9090",
+    "health": "up"
+  },
+  {
+    "job": "taskflow-backend",
+    "instance": "backend:3000",
+    "health": "up"
+  }
+]
+
+=== Prometheus Alert Rules ===
+{
+  "name": "TaskFlowHighRequestLatency",
+  "state": "inactive",
+  "query": "histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5"
+}
+{
+  "name": "TaskFlowBackendDown",
+  "state": "inactive",
+  "query": "up{job=\"taskflow-backend\"} == 0"
+}
+{
+  "name": "TaskFlowHighHttpErrorRate",
+  "state": "inactive",
+  "query": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 1) > 0.05"
+}
+

@@ -4,6 +4,7 @@ dist/
 .terraform/
 *.tfstate
 *.tfstate.*
+.vagrant/
 crash.log
 report.json
 junit.xml
