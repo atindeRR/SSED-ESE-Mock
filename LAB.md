@@ -15,6 +15,12 @@ Docker's user-defined bridge provides automatic service-name DNS and separates t
 
 ## 2 · Registry and Ubuntu VM
 
+The tested Windows setup uses a dedicated VirtualBox VM named TaskFlow-Lab with its disk in D:\TaskFlowLab. It has a NAT adapter for downloads and a host-only adapter at 192.168.56.42. Ubuntu 24.04 cloud-init installed Docker, Compose and UFW. Only SSH and HTTP are allowed. The registry stays on host loopback. To redeploy to that running VM from Git Bash use the following command after confirming the SSH key path in verify.env.
+
+    bash virtualbox-deploy.sh
+
+The following is an alternative for a fresh Multipass installation. Do not run it on the existing lab.
+
     docker run -d -p 127.0.0.1:5000:5000 --name local-registry registry:2
     bash vm.sh
 
@@ -29,6 +35,14 @@ HCL declares the desired resources. The Docker provider translates resource oper
 Init installs providers. Plan compares configuration, refreshed infrastructure and state. Apply executes the saved changes and updates state. Destroy removes the managed resources. The script prints the endpoint and state list, requires an unchanged plan to exit 0, changes the stage label, then removes both Terraform resources. See terraform/destroy.log.
 
 ## 4 · Kubernetes
+
+The current cluster already exists. In PowerShell select it for the current session with the following commands. The kubeconfig and VM key are private and excluded from this archive.
+
+    $env:KUBECONFIG = 'D:\TaskFlowLab\config'
+    kubectl get pods,svc
+    kubectl port-forward svc/ssed-frontend-svc 8081:80
+
+For a new cluster, use the script below. It expects the local registry and the versioned images from Lab 2. The image helper briefly attaches the registry to the Kind network and imports only the Linux amd64 manifests. This avoids missing platform digests when exporting images from Docker Desktop.
 
     bash cluster.sh
 
@@ -62,5 +76,7 @@ Open http://127.0.0.1:3002/d/taskflow/taskflow and http://127.0.0.1:9090/alerts.
 Compare throughput and p95 latency against CPU and memory to identify saturation. A p95 above 500 ms for 30 seconds triggers SlowResponse. A failed scrape for 15 seconds triggers BackendDown. Check 5xx traffic alongside availability because a stopped API cannot emit errors. A pending alert filters short transients. In production route firing alerts through Alertmanager to an on-call receiver and correlate timestamps with logs. This lab uses the local alerts UI.
 
 ## Grading
+
+Use normal Git Bash path conversion so curl can save the VM response under the verifier's temporary directory. The verifier also checks that host port 3000 is closed. A different local project publishes that port. Coordinate a short maintenance window with its owner before rerunning. Grafana uses 3002. The live Terraform test requires both Lab 3 resources and TF_EXPECT_DESTROYED=false. After teardown the supplied verifier skips that one test.
 
 Run bash grade.sh for strict checks. Only on the dedicated Kind cluster, run bash grade.sh --allow-destructive for the pod replacement and temporary release tests. Review report.json and junit.xml. Missing prerequisites do not constitute passing checks.

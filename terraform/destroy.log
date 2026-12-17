@@ -1,5 +1,5 @@
-docker_network.edge: Refreshing state... [id=7fce19b3970e27c676d3acd31153b2ff42442345462a668642276ea8bc943fa0]
-docker_container.frontend: Refreshing state... [id=c2838446eab9bd73cc0b154520fbcf67c0a30ab559ca6b930b33138976816639]
+docker_network.edge: Refreshing state... [id=b4b6a8845bee00e0eef451dafb483e890af9db73221e4236323dcfc3dffd3935]
+docker_container.frontend: Refreshing state... [id=5ac4d79a9822e416bae210346709ba6f0f7992df676bbcbed0a5910104991a11]
 
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
@@ -25,8 +25,8 @@ Terraform will perform the following actions:
         ] -> null
       - env                                         = [] -> null
       - group_add                                   = [] -> null
-      - hostname                                    = "c2838446eab9" -> null
-      - id                                          = "c2838446eab9bd73cc0b154520fbcf67c0a30ab559ca6b930b33138976816639" -> null
+      - hostname                                    = "5ac4d79a9822" -> null
+      - id                                          = "5ac4d79a9822e416bae210346709ba6f0f7992df676bbcbed0a5910104991a11" -> null
       - image                                       = "localhost:5000/ssed-frontend:1.0.0" -> null
       - init                                        = false -> null
       - ipc_mode                                    = "private" -> null
@@ -41,21 +41,21 @@ Terraform will perform the following actions:
       - name                                        = "taskflow-tf-ui" -> null
       - network_data                                = [
           - {
-              - gateway                   = "172.20.0.1"
+              - gateway                   = "172.19.0.1"
               - global_ipv6_prefix_length = 0
-              - ip_address                = "172.20.0.2"
+              - ip_address                = "172.19.0.10"
               - ip_prefix_length          = 16
-              - mac_address               = "06:01:7b:f7:a6:37"
-              - network_name              = "taskflow-tf-edge"
+              - mac_address               = "fa:75:38:a0:6f:15"
+              - network_name              = "taskflow_app-net"
                 # (2 unchanged attributes hidden)
             },
           - {
-              - gateway                   = "172.19.0.1"
+              - gateway                   = "172.21.0.1"
               - global_ipv6_prefix_length = 0
-              - ip_address                = "172.19.0.6"
+              - ip_address                = "172.21.0.2"
               - ip_prefix_length          = 16
-              - mac_address               = "6a:09:d3:2e:81:ac"
-              - network_name              = "taskflow_app-net"
+              - mac_address               = "62:44:24:f7:f7:42"
+              - network_name              = "taskflow-tf-edge"
                 # (2 unchanged attributes hidden)
             },
         ] -> null
@@ -85,7 +85,7 @@ Terraform will perform the following actions:
 
       - labels {
           - label = "lab.stage" -> null
-          - value = "updated" -> null
+          - value = "initial" -> null
         }
 
       - networks_advanced {
@@ -111,7 +111,7 @@ Terraform will perform the following actions:
   - resource "docker_network" "edge" {
       - attachable   = false -> null
       - driver       = "bridge" -> null
-      - id           = "7fce19b3970e27c676d3acd31153b2ff42442345462a668642276ea8bc943fa0" -> null
+      - id           = "b4b6a8845bee00e0eef451dafb483e890af9db73221e4236323dcfc3dffd3935" -> null
       - ingress      = false -> null
       - internal     = false -> null
       - ipam_driver  = "default" -> null
@@ -126,8 +126,8 @@ Terraform will perform the following actions:
 
       - ipam_config {
           - aux_address = {} -> null
-          - gateway     = "172.20.0.1" -> null
-          - subnet      = "172.20.0.0/16" -> null
+          - gateway     = "172.21.0.1" -> null
+          - subnet      = "172.21.0.0/16" -> null
             # (1 unchanged attribute hidden)
         }
     }
@@ -136,9 +136,9 @@ Plan: 0 to add, 0 to change, 2 to destroy.
 
 Changes to Outputs:
   - app_url = "http://127.0.0.1:18088" -> null
-docker_container.frontend: Destroying... [id=c2838446eab9bd73cc0b154520fbcf67c0a30ab559ca6b930b33138976816639]
+docker_container.frontend: Destroying... [id=5ac4d79a9822e416bae210346709ba6f0f7992df676bbcbed0a5910104991a11]
 docker_container.frontend: Destruction complete after 1s
-docker_network.edge: Destroying... [id=7fce19b3970e27c676d3acd31153b2ff42442345462a668642276ea8bc943fa0]
-docker_network.edge: Destruction complete after 3s
+docker_network.edge: Destroying... [id=b4b6a8845bee00e0eef451dafb483e890af9db73221e4236323dcfc3dffd3935]
+docker_network.edge: Destruction complete after 2s
 
 Destroy complete! Resources: 2 destroyed.

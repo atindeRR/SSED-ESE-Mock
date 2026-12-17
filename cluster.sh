@@ -2,7 +2,7 @@
 set -euo pipefail
 kind create cluster --name taskflow
 kubectl config use-context kind-taskflow
-kind load docker-image --name taskflow localhost:5000/ssed-{frontend,backend}:1.0.0
+bash load-kind.sh ssed-{frontend,backend}:1.0.0
 kubectl create secret generic taskflow-env --from-env-file=.env
 kubectl apply -f k8s
 kubectl rollout status deployment/ssed-frontend --timeout=180s

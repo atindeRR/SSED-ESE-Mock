@@ -5,8 +5,8 @@ helm lint --strict "$chart"
 image=localhost:5000/ssed-frontend:2.0.0
 docker build --build-arg VERSION=2.0.0 -t "$image" frontend
 docker push "$image"
-kind load docker-image --name taskflow "$image"
-kubectl create namespace taskflow-release
+bash load-kind.sh ssed-frontend:2.0.0
+kubectl get namespace taskflow-release || kubectl create namespace taskflow-release
 release() { helm "$1" ssed-release -n taskflow-release "${@:2}"; }
 check() {
   release history

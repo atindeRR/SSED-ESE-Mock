@@ -1,0 +1,15 @@
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/ssed-backend-76dc9f8c74-8c9hj    1/1     Running   0          2m25s
+pod/ssed-frontend-d46dc9554-6x5sw    1/1     Running   0          2m25s
+pod/ssed-frontend-d46dc9554-hv2fk    1/1     Running   0          2m25s
+pod/ssed-frontend-d46dc9554-xlssz    1/1     Running   0          2m25s
+pod/ssed-postgres-7d587c6548-rgns2   1/1     Running   0          2m25s
+pod/ssed-redis-76fd9c498d-kls5j      1/1     Running   0          2m25s
+
+NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend             ClusterIP   10.96.176.161   <none>        3000/TCP       6m47s
+service/kubernetes          ClusterIP   10.96.0.1       <none>        443/TCP        11m
+service/postgres            ClusterIP   10.96.114.58    <none>        5432/TCP       6m48s
+service/redis               ClusterIP   10.96.31.196    <none>        6379/TCP       6m47s
+service/ssed-backend-svc    ClusterIP   10.96.240.1     <none>        3000/TCP       6m49s
+service/ssed-frontend-svc   NodePort    10.96.227.146   <none>        80:30080/TCP   6m50s
