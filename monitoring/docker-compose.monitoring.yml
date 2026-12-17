@@ -59,7 +59,9 @@ services:
     image: grafana/grafana:11.3.1
     container_name: taskflow-grafana
     ports:
-      - "3000:3000"
+      # Host 3030 (not 3000): Lab 1's TC1.7 requires 127.0.0.1:3000 to stay
+      # closed, and that port belongs to the backend's internal port.
+      - "3030:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin

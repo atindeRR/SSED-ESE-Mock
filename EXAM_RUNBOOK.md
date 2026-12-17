@@ -14,7 +14,7 @@ environment back after a reboot and runs the final grading suite.
 | Lab 3 — Terraform | `terraform/` (network + volume + postgres + redis + api + web on host port 8090) | verified 15/15 |
 | Lab 4 — Kubernetes | `k8s/` manifests on minikube profile `ssed` (3 frontend replicas, NodePort 30080) | verified 20/20 |
 | Lab 5 — Helm | `helm/ssed-makeup` (release lifecycle verified; v2.0.0 UI image pushed to registry) | verified 18/18 |
-| Lab 6 — Observability | `monitoring/` (Prometheus :9090, Grafana :3000 admin/admin, node-exporter, cAdvisor, 3 alert rules, 5-panel dashboard) | verified 17/17 |
+| Lab 6 — Observability | `monitoring/` (Prometheus :9090, Grafana :3030 admin/admin, node-exporter, cAdvisor, 3 alert rules, 5-panel dashboard) | verified 17/17 |
 | Written answers | `ANSWERS.md` | all labs |
 | Tools | `tools/` (terraform 1.17.3, minikube 1.39.0, helm 3.17.3, jq) — gitignored, local only | ready |
 
@@ -67,7 +67,7 @@ Notes:
 | 3 | `curl http://localhost:8090` + `terraform -chdir=./terraform output` | UI 200 + `app_url`/`container_ip` |
 | 4 | `kubectl get pods` | 3/3 `ssed-frontend-*` Ready |
 | 5 | `helm list` | empty (lifecycle ends with uninstall) |
-| 6 | `curl http://localhost:9090/api/v1/targets` | 4 targets `up`; Grafana at http://localhost:3000 (admin/admin) |
+| 6 | `curl http://localhost:9090/api/v1/targets` | 4 targets `up`; Grafana at http://localhost:3030 (admin/admin) |
 
 ## 5. Troubleshooting seen during setup
 
