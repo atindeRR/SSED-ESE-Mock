@@ -1,0 +1,7 @@
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+replicaCount: 3
+service:
+  port: 80
+backendHost: ssed-backend-svc.default.svc.cluster.local
