@@ -1,0 +1,21 @@
+Vagrant.configure("2") do |c|
+  c.vm.box = "ubuntu/jammy64"
+  c.vm.box_check_update = false
+  c.vm.boot_timeout = 900
+  c.vm.synced_folder ".", "/vagrant", disabled: true
+  c.vm.network "private_network", ip: "192.168.56.187"
+  c.vm.provider "virtualbox" do |vb|
+    vb.name = "ssed-ese-lab2"
+    vb.memory = 3072
+    vb.cpus = 1
+  end
+  c.vm.provision "shell", inline: <<~SH
+    set -e
+    apt-get update -qq
+    apt-get install -y -qq docker.io docker-compose-v2 ufw
+    usermod -aG docker vagrant
+    ufw allow OpenSSH
+    ufw allow 80/tcp
+    ufw --force enable
+  SH
+end

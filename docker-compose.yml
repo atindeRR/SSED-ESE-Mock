@@ -1,0 +1,44 @@
+name: ssed-ese-mock
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 20
+    networks: [app-net]
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    networks: [app-net]
+  backend:
+    build: ./backend
+    image: localhost:5000/ssed-backend:1.0.0
+    env_file: .env
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    restart: unless-stopped
+    networks: [app-net]
+  frontend:
+    build: ./frontend
+    image: localhost:5000/ssed-frontend:1.0.0
+    depends_on: [backend]
+    restart: unless-stopped
+    ports: ["127.0.0.1:80:80"]
+    networks: [app-net]
+networks:
+  app-net:
+    driver: bridge
+volumes:
+  db: {}

@@ -1,0 +1,218 @@
+{{- if .Values.sharedBackend }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  type: ExternalName
+  externalName: {{ .Values.sharedBackend | quote }}
+{{- else }}
+{{- $old := lookup "v1" "Secret" .Release.Namespace "ssed-env" -}}
+{{- if $old }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ssed-env
+data:
+  {{- $old.data | toYaml | nindent 2 }}
+{{- else }}
+{{- $pw := randAlphaNum 32 }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ssed-env
+stringData:
+  POSTGRES_USER: taskflow_user
+  POSTGRES_DB: taskflow
+  POSTGRES_PASSWORD: {{ $pw | quote }}
+  DATABASE_URL: "postgresql://taskflow_user:{{ $pw }}@postgres:5432/taskflow"
+  REDIS_URL: "redis://redis:6379"
+  JWT_SECRET: {{ randAlphaNum 48 | quote }}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ssed-init
+data:
+  init.sql: "CREATE TABLE IF NOT EXISTS users (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(100) NOT NULL,\n  email VARCHAR(255) UNIQUE NOT NULL,\n  password_hash TEXT NOT NULL,\n  created_at TIMESTAMPTZ\
+    \ NOT NULL DEFAULT NOW()\n);\n\nCREATE TABLE IF NOT EXISTS tasks (\n  id SERIAL PRIMARY KEY,\n  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  title VARCHAR(200) NOT NULL,\n  description\
+    \ TEXT NOT NULL DEFAULT '',\n  status VARCHAR(20) NOT NULL DEFAULT 'Pending'\n    CHECK (status IN ('Pending', 'In Progress', 'Completed')),\n  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),\n  updated_at\
+    \ TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);\n\nCREATE INDEX IF NOT EXISTS idx_tasks_user_id ON tasks(user_id);\n"
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-frontend
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: ssed-frontend
+  template:
+    metadata:
+      labels:
+        app: ssed-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          tcpSocket:
+            port: 80
+          periodSeconds: 4
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssed-frontend-svc
+spec:
+  type: NodePort
+  selector:
+    app: ssed-frontend
+  ports:
+  - port: {{ .Values.service.port }}
+    targetPort: 80
+{{- if not .Values.sharedBackend }}
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssed-backend
+  template:
+    metadata:
+      labels:
+        app: ssed-backend
+    spec:
+      containers:
+      - name: backend
+        image: localhost:5000/ssed-backend:1.0.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3000
+        readinessProbe:
+          tcpSocket:
+            port: 3000
+          periodSeconds: 4
+        envFrom:
+        - secretRef:
+            name: ssed-env
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssed-backend-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-backend
+  ports:
+  - port: 3000
+    targetPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-backend
+  ports:
+  - port: 3000
+    targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssed-postgres
+  template:
+    metadata:
+      labels:
+        app: ssed-postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5432
+        readinessProbe:
+          tcpSocket:
+            port: 5432
+          periodSeconds: 4
+        envFrom:
+        - secretRef:
+            name: ssed-env
+        volumeMounts:
+        - name: init
+          mountPath: /docker-entrypoint-initdb.d
+      volumes:
+      - name: init
+        configMap:
+          name: ssed-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-postgres
+  ports:
+  - port: 5432
+    targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssed-redis
+  template:
+    metadata:
+      labels:
+        app: ssed-redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 6379
+        readinessProbe:
+          tcpSocket:
+            port: 6379
+          periodSeconds: 4
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  type: ClusterIP
+  selector:
+    app: ssed-redis
+  ports:
+  - port: 6379
+    targetPort: 6379
+{{- end }}

@@ -7,3 +7,9 @@ dist/
 crash.log
 report.json
 junit.xml
+
+.vagrant/
+evidence/
+*.plan
+/lab-vm/storage/
+/terraform/destroy.log

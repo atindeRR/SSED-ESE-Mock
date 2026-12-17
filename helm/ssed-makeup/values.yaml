@@ -1,0 +1,9 @@
+replicaCount: 3
+# Leave blank for a standalone stack. Set to an existing backend service's
+# cluster DNS name to release only the frontend on a small cluster.
+sharedBackend: ""
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+service:
+  port: 80
