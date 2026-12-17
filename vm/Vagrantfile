@@ -1,0 +1,29 @@
+# Lab 2 — Local Ubuntu VM (VirtualBox) that deploys the published TaskFlow images.
+#
+# Usage (from this folder):
+#   vagrant up            # boot + provision
+#   vagrant ssh           # log in
+#   vagrant destroy -f    # tear down
+#
+# The VM sits on a stable VirtualBox host-only network (192.168.56.20), so the
+# Windows host can always reach it for HTTP (port 80), SSH (port 22) and the
+# verify.sh Lab 2 checks (VM_PUBLIC_IP=192.168.56.20 in verify.env).
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "taskflow-vm"
+
+  # Stable private-network IP; the Windows host is 192.168.56.1 on this subnet.
+  config.vm.network "private_network", ip: "192.168.56.20"
+
+  # Read-only view of the repository inside the VM (compose file + .env).
+  config.vm.synced_folder "../", "/sse-repo", mount_options: ["ro"]
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "SSED-ESE-Mock-taskflow"
+    vb.memory = 2048
+    vb.cpus = 4
+  end
+
+  # Base setup: Docker Engine, host-registry trust, firewall hardening.
+  config.vm.provision "shell", path: "provision.sh"
+end

@@ -1,0 +1,32 @@
+# Lab 6 — Prometheus scrape configuration.
+# Scrapes the TaskFlow backend (via the shared Compose network), the
+# node-exporter, cAdvisor, and Prometheus itself. Alert rules live in
+# alerts.yml and are loaded through rule_files.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # TaskFlow backend API (joins the Lab 1 Compose network)
+  - job_name: taskflow-backend
+    static_configs:
+      - targets: ["backend:3000"]
+
+  # Host/container metrics exporter
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # Per-container resource metrics
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]

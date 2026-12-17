@@ -1,0 +1,8 @@
+apiVersion: v2
+name: ssed-makeup
+description: TaskFlow web tier (Nginx-served React frontend) packaged as a reusable Helm chart for the SSED ESE Mock release lifecycle lab.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+maintainers:
+  - name: samvegjain13

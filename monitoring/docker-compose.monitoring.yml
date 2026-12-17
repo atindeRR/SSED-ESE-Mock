@@ -1,0 +1,87 @@
+# Lab 6 — Local observability stack: Prometheus, Grafana, node-exporter, cAdvisor.
+#
+# Prometheus joins the Lab 1 Compose network (external) so it can scrape the
+# TaskFlow backend's /metrics endpoint directly (backend:3000), while all
+# monitoring services also share an internal monitoring-net.
+#
+# Usage (from the repository root):
+#   docker compose -f monitoring/docker-compose.monitoring.yml up -d
+#   docker compose -f monitoring/docker-compose.monitoring.yml down
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: taskflow-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=3d
+    restart: unless-stopped
+    networks:
+      - monitoring-net
+      - taskflow-net
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: taskflow-node-exporter
+    ports:
+      - "9100:9100"
+    # NOTE: On Docker Desktop (Windows/macOS) the container rootfs cannot be
+    # bind-mounted with rslave propagation, so we run without --path.rootfs
+    # and export the Docker VM's kernel metrics via procfs/sysfs instead.
+    restart: unless-stopped
+    networks:
+      - monitoring-net
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: taskflow-cadvisor
+    ports:
+      - "8085:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    privileged: true
+    devices:
+      - /dev/kmsg:/dev/kmsg
+    restart: unless-stopped
+    networks:
+      - monitoring-net
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: taskflow-grafana
+    ports:
+      # Host 3030 (not 3000): Lab 1's TC1.7 requires 127.0.0.1:3000 to stay
+      # closed, and that port belongs to the backend's internal port.
+      - "3030:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - monitoring-net
+
+networks:
+  monitoring-net:
+    driver: bridge
+  taskflow-net:
+    external: true
+    name: ssed-ese-mock_taskflow-network
+
+volumes:
+  prometheus_data:
+  grafana_data:
