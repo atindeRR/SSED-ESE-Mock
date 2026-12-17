@@ -25,6 +25,17 @@ data:
 
     CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON tasks(user_id);
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -57,6 +68,9 @@ spec:
           volumeMounts:
             - name: db-init
               mountPath: /docker-entrypoint-initdb.d
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+              subPath: pgdata
           readinessProbe:
             exec:
               command: ["pg_isready", "-U", "taskflow_user", "-d", "taskflow"]
@@ -66,6 +80,9 @@ spec:
         - name: db-init
           configMap:
             name: taskflow-db-init
+        - name: pgdata
+          persistentVolumeClaim:
+            claimName: postgres-pvc
 ---
 apiVersion: v1
 kind: Service
