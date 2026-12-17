@@ -1,0 +1,19 @@
+replicaCount: 3
+clusterDomain: cluster.local
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+service:
+  port: 80
+backend:
+  image: localhost:5000/ssed-backend:1.0.0
+postgres:
+  image: postgres:16-alpine
+  storage: 1Gi
+redis:
+  image: redis:7-alpine
+# These defaults are for the isolated local lab.
+credentials:
+  postgresPassword: local-helm-demo-password
+  jwtSecret: local-helm-demo-signing-key

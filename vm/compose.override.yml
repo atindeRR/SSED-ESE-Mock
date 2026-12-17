@@ -1,0 +1,5 @@
+networks:
+  app-net:
+    ipam:
+      config:
+        - subnet: ${TASKFLOW_VM_SUBNET:-10.77.0.0/24}

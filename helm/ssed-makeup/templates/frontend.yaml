@@ -1,0 +1,43 @@
+{{- $name := include "ssed-makeup.name" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-frontend
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ $name }}-frontend
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: TASKFLOW_BACKEND
+              value: {{ $name }}-backend.{{ .Release.Namespace }}.svc.{{ .Values.clusterDomain }}:3000
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ $name }}-frontend
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: 80

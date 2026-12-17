@@ -1,0 +1,15 @@
+﻿{
+    "labels":  {
+                   "alertname":  "TaskflowBackendDown",
+                   "instance":  "backend:3000",
+                   "job":  "taskflow",
+                   "severity":  "critical"
+               },
+    "annotations":  {
+                        "description":  "The backend metrics endpoint has been unreachable for 15 seconds.",
+                        "summary":  "Prometheus cannot scrape the TaskFlow API"
+                    },
+    "state":  "firing",
+    "activeAt":  "2026-12-17T17:13:47.273721788Z",
+    "value":  "0e+00"
+}

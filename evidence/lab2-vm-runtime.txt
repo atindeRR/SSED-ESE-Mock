@@ -1,0 +1,21 @@
+CONTAINER ID   IMAGE                               COMMAND                  CREATED         STATUS                   PORTS                NAMES
+0d80f0a8bdd7   10.0.2.2:5000/ssed-frontend:1.0.0   "/docker-entrypoint.…"   2 minutes ago   Up 2 minutes             0.0.0.0:80->80/tcp   ssed-makeup-frontend-1
+59f28a4334df   10.0.2.2:5000/ssed-backend:1.0.0    "docker-entrypoint.s…"   2 minutes ago   Up 2 minutes (healthy)   3000/tcp             ssed-makeup-backend-1
+9cdbc0b3f197   postgres:16-alpine                  "docker-entrypoint.s…"   2 minutes ago   Up 2 minutes (healthy)   5432/tcp             ssed-makeup-postgres-1
+e0be808f1a45   redis:7-alpine                      "docker-entrypoint.s…"   2 minutes ago   Up 2 minutes (healthy)   6379/tcp             ssed-makeup-redis-1
+Status: active
+
+To                         Action      From
+--                         ------      ----
+OpenSSH                    ALLOW       Anywhere
+80/tcp                     ALLOW       Anywhere
+OpenSSH (v6)               ALLOW       Anywhere (v6)
+80/tcp (v6)                ALLOW       Anywhere (v6)
+
+default via 10.0.2.2 dev ens3 proto dhcp src 10.0.2.15 metric 100
+10.0.2.0/24 dev ens3 proto kernel scope link src 10.0.2.15 metric 100
+10.0.2.2 dev ens3 proto dhcp scope link src 10.0.2.15 metric 100
+10.0.2.3 dev ens3 proto dhcp scope link src 10.0.2.15 metric 100
+10.77.0.0/24 dev br-c4b6be997c88 proto kernel scope link src 10.77.0.1
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown
+{"status":"ok","postgres":"ok","redis":"ok"}

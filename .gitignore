@@ -7,3 +7,10 @@ dist/
 crash.log
 report.json
 junit.xml
+.lab-tools/
+.lab-runtime/
+*.auto.tfvars
+*.auto.tfvars.json
+terraform.tfvars
+terraform.tfvars.json
+tfplan

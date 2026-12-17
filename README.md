@@ -1,5 +1,7 @@
 # Practical Lab Manual: End-to-End DevOps Deployment & Observability (Localhost Edition)
 
+See [the lab submission](LABS.md) for the implemented configurations, run commands, and written answers.
+
 * **Course:** AI316B – Software System Engineering and DevOps (B.Tech, 5th Semester)
 * **Base Application Repository:** https://github.com/atindeRR/SSED-ESE-Mock
 * **Application:** TaskFlow (React + Express + PostgreSQL + Redis)

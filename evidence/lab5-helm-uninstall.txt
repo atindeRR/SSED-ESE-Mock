@@ -1,0 +1,1 @@
+No deployments, pods, services or PVCs remained after uninstall.

@@ -1,0 +1,71 @@
+name: ssed-makeup
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-taskflow}
+      POSTGRES_USER: ${POSTGRES_USER:-taskflow_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_db_password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [app-net]
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [app-net]
+
+  backend:
+    image: ${TASKFLOW_REGISTRY:-localhost:5000}/ssed-backend:${TASKFLOW_BACKEND_TAG:-1.0.0}
+    build: ./backend
+    environment:
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:-postgresql://taskflow_user:change_this_db_password@postgres:5432/taskflow}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET: ${JWT_SECRET:-replace_with_a_long_random_secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [app-net]
+
+  frontend:
+    image: ${TASKFLOW_REGISTRY:-localhost:5000}/ssed-frontend:${TASKFLOW_FRONTEND_TAG:-1.0.0}
+    build:
+      context: ./frontend
+      args:
+        VITE_RELEASE_LABEL: ${TASKFLOW_RELEASE_LABEL:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${TASKFLOW_BIND_IP:-127.0.0.1}:${TASKFLOW_HTTP_PORT:-8082}:80"
+    restart: unless-stopped
+    networks: [app-net]
+
+volumes:
+  postgres-data:
+
+networks:
+  app-net:
+    driver: bridge

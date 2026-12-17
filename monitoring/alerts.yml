@@ -1,0 +1,19 @@
+groups:
+  - name: taskflow
+    rules:
+      - alert: TaskflowHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="taskflow"}[1m]))) > 0.25
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: TaskFlow API p95 response time exceeds 250 ms
+          description: The 95th-percentile response time has exceeded 250 ms for 30 seconds.
+      - alert: TaskflowBackendDown
+        expr: up{job="taskflow"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: Prometheus cannot scrape the TaskFlow API
+          description: The backend metrics endpoint has been unreachable for 15 seconds.

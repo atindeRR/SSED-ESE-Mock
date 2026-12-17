@@ -1,0 +1,25 @@
+Initial state resources
+docker_container.backend
+docker_container.frontend
+docker_container.postgres
+docker_container.redis
+docker_image.taskflow["backend"]
+docker_image.taskflow["frontend"]
+docker_image.taskflow["postgres"]
+docker_image.taskflow["redis"]
+docker_network.taskflow
+docker_volume.postgres
+
+Initial unchanged plan
+No changes. Your infrastructure matches the configuration.
+
+Label change plan
+- value = "lab3" -> null
++ value = "lab3-reviewed"
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+Label change apply
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+
+Unchanged plan after label apply
+No changes. Your infrastructure matches the configuration.
