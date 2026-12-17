@@ -1,9 +1,7 @@
-node_modules/
-dist/
-.env
 .terraform/
 *.tfstate
 *.tfstate.*
-crash.log
-report.json
-junit.xml
+.env
+verify.env
+*.pem
+id_ed25519

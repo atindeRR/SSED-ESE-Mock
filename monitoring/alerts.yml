@@ -1,0 +1,20 @@
+groups:
+  - name: taskflow-alerts
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Instance {{ $labels.instance }} is down"
+          description: "{{ $labels.job }} target has been unreachable for more than 1 minute."
+
+      - alert: HighLatency
+        expr: prometheus_http_request_duration_seconds_sum > 1 or scrape_duration_seconds > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated latency / slow response time on {{ $labels.instance }}"
+          description: "Request or scrape latency exceeded threshold."

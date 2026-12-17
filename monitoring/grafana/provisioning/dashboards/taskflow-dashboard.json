@@ -1,0 +1,36 @@
+{
+  "title": "TaskFlow Monitoring Dashboard",
+  "uid": "taskflow-main",
+  "schemaVersion": 38,
+  "version": 2,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Target Up Status",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "up", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "title": "Prometheus Scrape Duration",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "scrape_duration_seconds", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "title": "Process Resident Memory",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 6 },
+      "targets": [{ "expr": "process_resident_memory_bytes", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "title": "Samples Scraped",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 6 },
+      "targets": [{ "expr": "scrape_samples_scraped", "refId": "A" }]
+    }
+  ]
+}
