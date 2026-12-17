@@ -7,3 +7,15 @@ dist/
 crash.log
 report.json
 junit.xml
+
+# Local verification configuration
+verify.env
+
+# Generated verification reports
+*-report.json
+*-report.xml
+all-labs-report.json
+all-labs-report.xml
+
+# Generated logs
+*.log

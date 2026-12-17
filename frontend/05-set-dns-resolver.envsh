@@ -1,0 +1,2 @@
+export NGINX_RESOLVER="$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)"
+export NGINX_ENVSUBST_FILTER='NGINX_RESOLVER'
