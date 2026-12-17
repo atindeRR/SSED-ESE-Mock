@@ -1,0 +1,24 @@
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/ssed-backend-57c866f764-zwwcm   3/3     Running   0          34s
+pod/ssed-frontend-d46dc9554-fqhhc   1/1     Running   0          34s
+pod/ssed-frontend-d46dc9554-q5qxx   1/1     Running   0          34s
+pod/ssed-frontend-d46dc9554-x7ktx   1/1     Running   0          34s
+
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/ssed-backend    1/1     1            1           34s
+deployment.apps/ssed-frontend   3/3     3            3           34s
+
+NAME                        TYPE           CLUSTER-IP     EXTERNAL-IP                                  PORT(S)        AGE
+service/backend             ExternalName   <none>         ssed-backend-svc.default.svc.cluster.local   <none>         34s
+service/kubernetes          ClusterIP      10.96.0.1      <none>                                       443/TCP        3m10s
+service/ssed-backend-svc    ClusterIP      10.96.17.252   <none>                                       3000/TCP       34s
+service/ssed-frontend-svc   NodePort       10.96.25.34    <none>                                       80:30080/TCP   34s
+pod "ssed-frontend-d46dc9554-fqhhc" deleted from default namespace
+Waiting for deployment "ssed-frontend" rollout to finish: 2 of 3 updated replicas are available...
+deployment "ssed-frontend" successfully rolled out
+NAME                            READY   STATUS    RESTARTS   AGE
+ssed-backend-57c866f764-zwwcm   3/3     Running   0          36s
+ssed-frontend-d46dc9554-d6mlw   1/1     Running   0          1s
+ssed-frontend-d46dc9554-q5qxx   1/1     Running   0          36s
+ssed-frontend-d46dc9554-x7ktx   1/1     Running   0          36s
+{"status":"ok","postgres":"ok","redis":"ok"}

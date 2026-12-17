@@ -1,0 +1,82 @@
+networks:
+  app-net:
+    driver: bridge
+volumes:
+  pgdata:
+
+x-app: &app
+  networks: [app-net]
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *app
+    image: postgres:16-alpine
+    environment: [POSTGRES_USER, POSTGRES_DB, POSTGRES_PASSWORD]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 15
+  redis:
+    <<: *app
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+  backend:
+    <<: *app
+    build: ./backend
+    image: ${REGISTRY:-localhost:5000}/ssed-backend:1.0.0
+    environment: [DATABASE_URL, REDIS_URL, JWT_SECRET, PORT]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 5s
+      retries: 15
+  frontend:
+    <<: *app
+    build: ./frontend
+    image: ${REGISTRY:-localhost:5000}/ssed-frontend:1.0.0
+    depends_on:
+      backend: {condition: service_healthy}
+    ports: ["80:80"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 5s
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    networks: [app-net]
+    profiles: [monitoring]
+    ports: ["127.0.0.1:9100:9100"]
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    profiles: [monitoring]
+    networks: [app-net]
+    ports: ["127.0.0.1:8085:8080"]
+    volumes:
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /:/rootfs:ro
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    profiles: [monitoring]
+    networks: [app-net]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+  grafana:
+    image: grafana/grafana:11.6.2
+    profiles: [monitoring]
+    networks: [app-net]
+    ports: ["127.0.0.1:3002:3000"]
+    volumes:
+      - ./monitoring/datasource.yml:/etc/grafana/provisioning/datasources/taskflow.yml:ro
+      - ./monitoring/provider.yml:/etc/grafana/provisioning/dashboards/taskflow.yml:ro
+      - ./monitoring/dashboard.json:/var/lib/grafana/dashboards/taskflow.json:ro

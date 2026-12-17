@@ -1,0 +1,47 @@
+{"repositories":["ssed-backend","ssed-frontend"]}
+postgres-1  | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+postgres-1  | psql: error: /docker-entrypoint-initdb.d/init.sql: Permission denied
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+644 backend/db/init.sql
+600 .env
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+           List of relations
+ Schema | Name  | Type  |     Owner
+--------+-------+-------+---------------
+ public | tasks | table | taskflow_user
+ public | users | table | taskflow_user
+(2 rows)
+
+NAME                  IMAGE                               COMMAND                  SERVICE    CREATED         STATUS                            PORTS
+taskflow-backend-1    localhost:5000/ssed-backend:1.0.0   "docker-entrypoint.s…"   backend    4 minutes ago   Up 3 seconds (health: starting)   3000/tcp
+taskflow-postgres-1   postgres:16-alpine                  "docker-entrypoint.s…"   postgres   4 minutes ago   Up 3 minutes (healthy)            5432/tcp
+taskflow-redis-1      redis:7-alpine                      "docker-entrypoint.s…"   redis      4 minutes ago   Up 4 minutes (healthy)            6379/tcp
+NAME                  IMAGE                                COMMAND                  SERVICE    CREATED         STATUS                    PORTS
+taskflow-backend-1    localhost:5000/ssed-backend:1.0.0    "docker-entrypoint.s…"   backend    4 minutes ago   Up 32 seconds (healthy)   3000/tcp
+taskflow-frontend-1   localhost:5000/ssed-frontend:1.0.0   "/docker-entrypoint.…"   frontend   4 minutes ago   Up 17 seconds (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+taskflow-postgres-1   postgres:16-alpine                   "docker-entrypoint.s…"   postgres   4 minutes ago   Up 4 minutes (healthy)    5432/tcp
+taskflow-redis-1      redis:7-alpine                       "docker-entrypoint.s…"   redis      4 minutes ago   Up 4 minutes (healthy)    6379/tcp
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp (OpenSSH)           ALLOW IN    Anywhere
+80/tcp                     ALLOW IN    Anywhere
+22/tcp (OpenSSH (v6))      ALLOW IN    Anywhere (v6)
+80/tcp (v6)                ALLOW IN    Anywhere (v6)
+
+           List of relations
+ Schema | Name  | Type  |     Owner
+--------+-------+-------+---------------
+ public | tasks | table | taskflow_user
+ public | users | table | taskflow_user
+(2 rows)
+
+{"status":"ok","postgres":"ok","redis":"ok"}

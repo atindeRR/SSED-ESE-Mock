@@ -1,0 +1,23 @@
+NAME                            IMAGE                                COMMAND                  SERVICE         CREATED         STATUS                   PORTS
+ssed-ese-mock-backend-1         localhost:5000/ssed-backend:1.0.0    "docker-entrypoint.s…"   backend         7 minutes ago   Up 7 minutes (healthy)   3000/tcp
+ssed-ese-mock-cadvisor-1        gcr.io/cadvisor/cadvisor:v0.52.1     "/usr/bin/cadvisor -…"   cadvisor        2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:8085->8080/tcp
+ssed-ese-mock-frontend-1        localhost:5000/ssed-frontend:1.0.0   "/docker-entrypoint.…"   frontend        7 minutes ago   Up 7 minutes (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+ssed-ese-mock-grafana-1         grafana/grafana:11.6.2               "/run.sh"                grafana         2 minutes ago   Up 2 minutes             127.0.0.1:3002->3000/tcp
+ssed-ese-mock-node-exporter-1   prom/node-exporter:v1.9.1            "/bin/node_exporter"     node-exporter   2 minutes ago   Up 2 minutes             127.0.0.1:9100->9100/tcp
+ssed-ese-mock-postgres-1        postgres:16-alpine                   "docker-entrypoint.s…"   postgres        7 minutes ago   Up 7 minutes (healthy)   5432/tcp
+ssed-ese-mock-prometheus-1      prom/prometheus:v3.4.1               "/bin/prometheus --c…"   prometheus      2 minutes ago   Up 2 minutes             127.0.0.1:9090->9090/tcp
+ssed-ese-mock-redis-1           redis:7-alpine                       "docker-entrypoint.s…"   redis           7 minutes ago   Up 7 minutes (healthy)   6379/tcp
+ssed-ese-mock_app-net bridge
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/17 10:30:30 [notice] 617#617: signal process started
+{"status":"ok","postgres":"ok","redis":"ok"}
+{"error":"Authentication required"}
+POST auth/register 201
+POST auth/login 200
+POST tasks 201
+GET tasks 200 postgres
+GET tasks 200 redis-cache
+PATCH tasks/1 200
+DELETE tasks/1 200
+GET tasks 200 postgres
