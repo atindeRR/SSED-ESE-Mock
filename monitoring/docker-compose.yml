@@ -39,7 +39,7 @@ services:
     image: grafana/grafana:11.6.0
     container_name: taskflow-grafana
     ports:
-      - "3000:3000"
+      - "3002:3000"
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
