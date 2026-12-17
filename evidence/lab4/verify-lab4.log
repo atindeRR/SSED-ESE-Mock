@@ -1,0 +1,27 @@
+[INFO]  Starting TaskFlow (SSED-ESE-Mock) Verification Framework v2.3.0-localhost (run=ssed-verify-20261217-180206)
+[INFO]  Suites=lab4 | Destructive=true | Strict=false | Timeout=90s
+
+======================================================================
+  SUITE 4: Lab 4 — Kubernetes Deployment, Service & Chaos Self-Healing
+======================================================================
+  [PASS] TC4.1  ( 2/ 2 pts |  9818ms) K8s YAML manifests contain Deployment, Service & core fields
+         | Static Kubernetes manifest structure verified
+  [PASS] TC4.2  ( 2/ 2 pts |  6665ms) Server-side dry-run passes against Kubernetes API server
+         | Server-side dry-run passed against active API server
+  [PASS] TC4.3  ( 3/ 3 pts |  5722ms) Deployment meets min replicas with 0 unavailable Pods
+         | Deployment 'ssed-frontend' healthy (3/3 ready)
+  [PASS] TC4.4  ( 3/ 3 pts |  6843ms) All selector-matched Pods are Running and Ready
+         | All 3 Pods matching 'app=ssed-frontend' are Running & Ready
+  [PASS] TC4.5  ( 3/ 3 pts |  9408ms) Service exposes Pods via valid type & ready Endpoint IPs
+         | Service 'ssed-frontend-svc' (NodePort) routing to 3 ready Pod endpoints
+  [PASS] TC4.6  ( 4/ 4 pts | 20746ms) Chaos test: Pod deletion triggers self-healing with new UID
+         | Self-healing verified: terminated ssed-frontend-8d85584d5-76qx7 (UID=403324e0-3ab9-4b40-858a-d2c5b5aa9794), recovered 3 ready replicas in 12s
+  [PASS] TC4.7  ( 3/ 3 pts |  7511ms) Live HTTP traffic succeeds through Kubernetes Service
+         | Service 'ssed-frontend-svc' verified live over port-forward (port 80)
+
+======================================================================
+  FINAL VERIFICATION SCORECARD (ssed-verify-20261217-180206)
+======================================================================
+  Passed : 7   |   Failed : 0   |   Skipped : 0
+  Score  : 20 / 20 points (100%)
+======================================================================

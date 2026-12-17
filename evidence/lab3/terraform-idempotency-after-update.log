@@ -1,0 +1,10 @@
+docker_network.app_net: Refreshing state... [id=bf9b8dac5fa17ef261c0392ccf28445a1370743fd51031ab3cb9af535fc6d098]
+docker_container.redis: Refreshing state... [id=2ee83d7943610468fa218ad3ae1131a770bc5eedcfb83d757ce29ab6f0c203f5]
+docker_container.postgres: Refreshing state... [id=24b03d64e026e9b2b7260f491f00d7508d1ce04add08717e8af3f1fdf0c101c1]
+docker_container.backend: Refreshing state... [id=b8f302bf3b6f215b12521d2084b9bfea692a26483eb3a971527fce4977f24a82]
+docker_container.frontend: Refreshing state... [id=d11b104ec2be05cd778f7f16c0f828bc2742271a6ddcd81938ae566ffa5b5035]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.

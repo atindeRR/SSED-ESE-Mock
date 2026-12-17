@@ -1,0 +1,30 @@
+=== Lab 6 monitoring evidence 2026-12-17T18:27:07+05:30 ===
+--- Containers ---
+ssed-node-exporter | Up About a minute | 0.0.0.0:9100->9100/tcp, [::]:9100->9100/tcp
+ssed-grafana | Up About a minute | 0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+ssed-prometheus | Up About a minute | 0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+ssed-cadvisor | Up 2 minutes (healthy) | 0.0.0.0:8085->8080/tcp, [::]:8085->8080/tcp
+--- promtool check config ---
+--- promtool check rules ---
+--- Prometheus targets ---
+backend | up | http://backend:3000/metrics | 
+cadvisor | up | http://cadvisor:8080/metrics | 
+node-exporter | up | http://node-exporter:9100/metrics | 
+prometheus | up | http://localhost:9090/metrics | 
+--- Alert rules loaded ---
+HighResponseLatency | firing | histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[1m]))) > 0.2
+BackendServiceDown | inactive | up{job="backend"} == 0
+HighHttpErrorRate | inactive | sum(rate(http_requests_total{status=~"5.."}[1m])) / clamp_min(sum(rate(http_requests_total[1m])), 0.001) > 0.05
+
+--- promtool check config ---
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 3 rules found
+
+--- promtool check rules ---
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 3 rules found
+

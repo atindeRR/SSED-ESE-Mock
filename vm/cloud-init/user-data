@@ -1,0 +1,32 @@
+#cloud-config
+hostname: ssed-lab2-vm
+manage_etc_hosts: true
+users:
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIcdG3z2PPoZjsvSvXBQSkIEz623p6M2yaZnaPDH9XKO ssed-lab2-vm
+ssh_pwauth: false
+package_update: true
+package_upgrade: false
+packages:
+  - docker.io
+  - docker-compose-v2
+  - curl
+  - ca-certificates
+write_files:
+  - path: /etc/docker/daemon.json
+    owner: root:root
+    permissions: '0644'
+    content: |
+      {
+        "insecure-registries": ["192.168.56.1:5000", "10.0.2.2:5000", "localhost:5000"]
+      }
+runcmd:
+  - [ sh, -c, "usermod -aG docker ubuntu" ]
+  - [ sh, -c, "systemctl enable --now docker" ]
+  - [ sh, -c, "systemctl restart docker" ]
+  - [ sh, -c, "ufw default deny incoming && ufw default allow outgoing && ufw allow OpenSSH && ufw allow 80/tcp && ufw --force enable" ]
+  - [ sh, -c, "echo VM_READY > /var/log/ssed-cloud-init.done" ]

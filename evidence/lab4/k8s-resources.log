@@ -1,0 +1,31 @@
+=== Lab 4 Kubernetes evidence 2026-12-17T18:04:07+05:30 ===
+--- Nodes ---
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   14m   v1.37.0
+--- Deployments ---
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE
+ssed-backend    1/1     1            1           3m36s
+ssed-frontend   3/3     3            3           3m35s
+ssed-postgres   1/1     1            1           3m37s
+ssed-redis      1/1     1            1           3m37s
+--- Pods ---
+NAME                            READY   STATUS    RESTARTS   AGE     IP           NODE       NOMINATED NODE   READINESS GATES
+ssed-backend-6d77cbccdd-fvr9h   1/1     Running   0          3m37s   10.244.0.4   minikube   <none>           <none>
+ssed-frontend-8d85584d5-f5qm4   1/1     Running   0          66s     10.244.0.9   minikube   <none>           <none>
+ssed-frontend-8d85584d5-v9j5p   1/1     Running   0          3m37s   10.244.0.3   minikube   <none>           <none>
+ssed-frontend-8d85584d5-w8vd7   1/1     Running   0          3m37s   10.244.0.7   minikube   <none>           <none>
+ssed-postgres-6b646688d-4vc6r   1/1     Running   0          3m39s   10.244.0.5   minikube   <none>           <none>
+ssed-redis-5b7d979bb-r4nvz      1/1     Running   0          3m38s   10.244.0.8   minikube   <none>           <none>
+--- Services ---
+NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+ssed-frontend-svc   NodePort    10.100.206.55   <none>        80:30080/TCP   3m41s
+ssed-backend-svc    ClusterIP   10.100.18.104   <none>        3000/TCP       3m41s
+--- Endpoints ---
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                ENDPOINTS                                   AGE
+ssed-frontend-svc   10.244.0.3:80,10.244.0.7:80,10.244.0.9:80   3m44s
+ssed-backend-svc    10.244.0.4:3000                             3m45s
+--- Frontend image ---
+localhost:5000/ssed-frontend:1.0.0
+--- Replica count ---
+3

@@ -1,0 +1,55 @@
+# Default values for the ssed-makeup Helm chart.
+# Keys image.repository, image.tag, replicaCount and service.port are overridden
+# by the lab verification script and by the release lifecycle commands.
+
+replicaCount: 3
+
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 80
+  nodePort: 30081
+
+backend:
+  replicaCount: 1
+  port: 3000
+  image:
+    repository: localhost:5000/ssed-backend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+
+postgres:
+  image: postgres:16-alpine
+  pullPolicy: IfNotPresent
+
+redis:
+  image: redis:7-alpine
+  pullPolicy: IfNotPresent
+
+# LOCAL LAB ONLY dummy credentials. Replace for any real deployment.
+database:
+  name: taskflow
+  user: taskflow_user
+  password: TaskFlow_Helm_Local_Dev_Pass
+  jwtSecret: TaskFlow_Helm_Local_Dev_Jwt_0123456789
+
+resources:
+  frontend:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+  backend:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 384Mi

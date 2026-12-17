@@ -1,0 +1,19 @@
+=== Lab 2 VM evidence 2026-12-17T17:45:12+05:30 ===
+--- Host: registry tags ---
+{"name":"ssed-frontend","tags":["1.0.0"]}
+
+{"name":"ssed-backend","tags":["1.0.0"]}
+
+--- Host: VM frontend ---
+GET http://192.168.56.150/ -> HTTP 200
+Health: {"status":"ok","postgres":"ok","redis":"ok"}
+--- VM: docker ps ---
+taskflow-frontend | 192.168.56.1:5000/ssed-frontend:1.0.0 | Up 2 minutes (healthy) | 0.0.0.0:80->80/tcp, [::]:80->80/tcp
+taskflow-backend | 192.168.56.1:5000/ssed-backend:1.0.0 | Up 3 minutes (healthy) | 3000/tcp
+taskflow-redis | 192.168.56.1:5000/ssed-redis:7-alpine | Up 3 minutes (healthy) | 6379/tcp
+taskflow-postgres | 192.168.56.1:5000/ssed-postgres:16-alpine | Up 3 minutes (healthy) | 5432/tcp
+--- VM listening ports ---
+LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*          
+LISTEN 0      4096         0.0.0.0:80         0.0.0.0:*          
+LISTEN 0      4096            [::]:22            [::]:*          
+LISTEN 0      4096            [::]:80            [::]:*          

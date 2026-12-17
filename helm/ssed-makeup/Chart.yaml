@@ -1,0 +1,12 @@
+apiVersion: v2
+name: ssed-makeup
+description: TaskFlow (React + Express + PostgreSQL + Redis) Helm chart for AI316B SSED Lab 5
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - taskflow
+  - devops
+  - ssed
+maintainers:
+  - name: Sunny6ara

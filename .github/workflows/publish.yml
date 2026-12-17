@@ -1,0 +1,237 @@
+name: SSED ESE - Publish and Verify
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Image version tag (leave empty to use frontend/package.json version)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ssed-ese-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish versioned images to GHCR and verify them
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compute image names and version
+        id: meta
+        run: |
+          OWNER=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(jq -r .version frontend/package.json)
+          fi
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          {
+            echo "owner=${OWNER}"
+            echo "version=${VERSION}"
+            echo "frontend=ghcr.io/${OWNER}/ssed-frontend"
+            echo "backend=ghcr.io/${OWNER}/ssed-backend"
+            echo "frontend_tag=${VERSION}"
+            echo "backend_tag=${VERSION}"
+            echo "sha_tag=sha-${SHORT_SHA}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Frontend image: ghcr.io/${OWNER}/ssed-frontend:${VERSION} and :sha-${SHORT_SHA}"
+          echo "Backend image:  ghcr.io/${OWNER}/ssed-backend:${VERSION} and :sha-${SHORT_SHA}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: |
+            VITE_APP_VERSION=${{ steps.meta.outputs.version }}
+          tags: |
+            ${{ steps.meta.outputs.frontend }}:${{ steps.meta.outputs.version }}
+            ${{ steps.meta.outputs.frontend }}:${{ steps.meta.outputs.sha_tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.backend }}:${{ steps.meta.outputs.version }}
+            ${{ steps.meta.outputs.backend }}:${{ steps.meta.outputs.sha_tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+
+      - name: Verify published image manifests and digests
+        run: |
+          set -euo pipefail
+          FRONT="${{ steps.meta.outputs.frontend }}"
+          BACK="${{ steps.meta.outputs.backend }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          for ref in "${FRONT}:${VERSION}" "${FRONT}:${{ steps.meta.outputs.sha_tag }}" \
+                     "${BACK}:${VERSION}" "${BACK}:${{ steps.meta.outputs.sha_tag }}"; do
+            echo "Inspecting $ref"
+            docker buildx imagetools inspect "$ref" | tee -a image-inspect.txt
+            docker pull "$ref" >/dev/null
+          done
+          echo "All published images are pullable"
+
+      - name: Create verification Compose file using published images
+        run: |
+          cat > "$RUNNER_TEMP/verify-compose.yml" <<EOF
+          services:
+            frontend:
+              image: ${{ steps.meta.outputs.frontend }}:${{ steps.meta.outputs.version }}
+              ports:
+                - "80:80"
+              environment:
+                BACKEND_HOST: backend
+              depends_on:
+                backend:
+                  condition: service_healthy
+              networks:
+                - verify-net
+              healthcheck:
+                test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/ >/dev/null || exit 1"]
+                interval: 5s
+                timeout: 3s
+                retries: 12
+                start_period: 5s
+            backend:
+              image: ${{ steps.meta.outputs.backend }}:${{ steps.meta.outputs.version }}
+              environment:
+                POSTGRES_DB: taskflow
+                POSTGRES_USER: taskflow_user
+                POSTGRES_PASSWORD: ci_verify_password
+                DATABASE_URL: postgresql://taskflow_user:ci_verify_password@postgres:5432/taskflow
+                REDIS_URL: redis://redis:6379
+                JWT_SECRET: ci_verify_jwt_secret
+                PORT: "3000"
+              depends_on:
+                postgres:
+                  condition: service_healthy
+                redis:
+                  condition: service_healthy
+              networks:
+                - verify-net
+              healthcheck:
+                test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health >/dev/null 2>&1 || exit 1"]
+                interval: 5s
+                timeout: 3s
+                retries: 15
+                start_period: 20s
+            postgres:
+              image: postgres:16-alpine
+              environment:
+                POSTGRES_DB: taskflow
+                POSTGRES_USER: taskflow_user
+                POSTGRES_PASSWORD: ci_verify_password
+              volumes:
+                - ${GITHUB_WORKSPACE}/backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+              networks:
+                - verify-net
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U taskflow_user -d taskflow"]
+                interval: 5s
+                timeout: 3s
+                retries: 15
+            redis:
+              image: redis:7-alpine
+              networks:
+                - verify-net
+              healthcheck:
+                test: ["CMD", "redis-cli", "ping"]
+                interval: 5s
+                timeout: 3s
+                retries: 15
+          networks:
+            verify-net:
+              driver: bridge
+          EOF
+          docker compose -f "$RUNNER_TEMP/verify-compose.yml" config --quiet
+
+      - name: Deploy published images and verify application
+        env:
+          VERIFY_COMPOSE: ${{ runner.temp }}/verify-compose.yml
+        run: |
+          set -euo pipefail
+          docker compose -f "$VERIFY_COMPOSE" up -d
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://localhost/health; then
+              echo
+              echo "Published-image deployment is healthy"
+              break
+            fi
+            if [ "$attempt" -eq 40 ]; then
+              docker compose -f "$VERIFY_COMPOSE" ps
+              docker compose -f "$VERIFY_COMPOSE" logs --no-color
+              exit 1
+            fi
+            sleep 3
+          done
+          curl --fail --silent http://localhost/ > /dev/null
+          EMAIL="publish.user.${GITHUB_RUN_ID}@example.com"
+          curl --fail --silent -X POST http://localhost/api/auth/register \
+            -H 'Content-Type: application/json' \
+            -d "{\"name\":\"Publish User\",\"email\":\"${EMAIL}\",\"password\":\"publish_pass_123\"}" \
+            | jq -e '.user.email' >/dev/null
+          TOKEN=$(curl --fail --silent -X POST http://localhost/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"${EMAIL}\",\"password\":\"publish_pass_123\"}" | jq -r '.token')
+          test -n "$TOKEN"
+          curl --fail --silent -X POST http://localhost/api/tasks \
+            -H "Authorization: Bearer ${TOKEN}" -H 'Content-Type: application/json' \
+            -d '{"title":"Published image task"}' | jq -e '.task.id' >/dev/null
+          echo "Register/login/task flow passed on published images"
+
+      - name: Record published image references
+        if: always()
+        run: |
+          {
+            echo "## SSED ESE - Publish and Verify"
+            echo ""
+            echo "- Frontend: \`${{ steps.meta.outputs.frontend }}:${{ steps.meta.outputs.version }}\` and \`:sha-${{ steps.meta.outputs.sha_tag }}\`"
+            echo "- Backend: \`${{ steps.meta.outputs.backend }}:${{ steps.meta.outputs.version }}\` and \`:sha-${{ steps.meta.outputs.sha_tag }}\`"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Result: ${{ job.status }}"
+            echo ""
+            echo "Images are published to GitHub Container Registry (GHCR)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload verification output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssed-ese-publish-output-${{ github.run_id }}
+          path: image-inspect.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Cleanup verification deployment
+        if: always()
+        run: docker compose -f "${{ runner.temp }}/verify-compose.yml" down -v --remove-orphans || true

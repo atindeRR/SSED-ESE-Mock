@@ -1,0 +1,5 @@
+=== Lab 6 traffic & metrics evidence 2026-12-17T18:30:43+05:30 ===
+Throughput query sum(rate(http_requests_total[5m])) => 0.45242154225523934 req/s
+http_requests_total series => 7
+p95 latency query => 0.04624999999999991 s
+Metric names: container_cpu_usage_seconds_total http_request_duration_seconds_bucket http_request_duration_seconds_count http_request_duration_seconds_sum http_requests_total node_cpu_seconds_total 

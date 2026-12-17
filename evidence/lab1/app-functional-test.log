@@ -1,0 +1,5 @@
+=== Lab 1 functional test: 2026-12-17T17:07:59+05:30 ===
+GET / -> HTTP 200
+GET /health -> {"status":"ok","postgres":"ok","redis":"ok"}
+Register -> {"user":{"id":2,"name":"Lab1 Evidence","email":"lab1.evidence@example.com"}}
+Login -> HTTP 200

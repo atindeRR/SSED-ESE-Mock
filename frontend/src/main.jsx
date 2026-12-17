@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './style.css';
 
 const API = '/api';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '1.0.0';
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '');
   const [user, setUser] = useState(JSON.parse(localStorage.getItem('user') || 'null'));
@@ -73,7 +74,7 @@ function App() {
 
   if (!token) return <main className="auth-shell">
     <section className="auth-card">
-      <div className="brand-mark">T</div><p className="eyebrow">DOCKER HANDS-ON PROJECT</p>
+      <div className="brand-mark">T</div><p className="eyebrow">DOCKER HANDS-ON PROJECT · v{APP_VERSION}</p>
       <h1>TaskFlow</h1><p className="muted">A simple space to organize your work.</p>
       <form onSubmit={authenticate}>
         {mode === 'register' && <label>Name<input required value={auth.name} onChange={e => setAuth({ ...auth, name: e.target.value })} /></label>}
@@ -87,7 +88,7 @@ function App() {
   </main>;
 
   return <main className="app-shell">
-    <header><div><div className="brand"><span className="brand-mark small">T</span><strong>TaskFlow</strong></div><p className="muted">Your work, in a clearer flow.</p></div><div className="profile"><span>{user?.name || 'Student'}</span><button className="outline" onClick={logout}>Log out</button></div></header>
+    <header><div><div className="brand"><span className="brand-mark small">T</span><strong>TaskFlow</strong><span className="version-badge" data-version={APP_VERSION}>v{APP_VERSION}</span></div><p className="muted">Your work, in a clearer flow.</p></div><div className="profile"><span>{user?.name || 'Student'}</span><button className="outline" onClick={logout}>Log out</button></div></header>
     <section className="welcome"><div><p className="eyebrow">YOUR WORKSPACE</p><h1>Good to see you, {user?.name || 'there'}.</h1><p className="muted">Capture a task and keep moving forward.</p></div><div className="count"><strong>{tasks.length}</strong><span>total tasks</span></div></section>
     <section className="panel">
       <h2>Add a task</h2>
@@ -106,7 +107,7 @@ function App() {
       </article>)}</div>}
     </section>
     {message && <p className="notice">{message}</p>}
-    <footer>TaskFlow · React + Express + PostgreSQL + Redis</footer>
+    <footer>TaskFlow v{APP_VERSION} · React + Express + PostgreSQL + Redis</footer>
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App />);

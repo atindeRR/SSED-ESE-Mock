@@ -1,0 +1,21 @@
+=== Lab 6 incident simulation 2026-12-17T18:30:53+05:30 ===
+### Action: docker stop ssed-backend
+ssed-backend
+Waiting 30s for alert evaluation...
+--- App /health while backend is down ---
+curl: (28) Operation timed out after 5002 milliseconds with 0 bytes received
+HTTP 000
+--- Prometheus alerts ---
+BackendServiceDown | state=firing | activeAt=2026-12-17T13:01:04.801085596Z | TaskFlow backend is down
+--- Alert rules state ---
+HighResponseLatency | inactive
+BackendServiceDown | firing
+HighHttpErrorRate | inactive
+### Action: restore backend
+ Container ssed-backend Starting 
+ Container ssed-backend Started 
+backend health=healthy
+--- App /health after restore ---
+{"status":"ok","postgres":"ok","redis":"ok"}
+--- Prometheus alerts after restore ---
+(no output above = no active alerts)

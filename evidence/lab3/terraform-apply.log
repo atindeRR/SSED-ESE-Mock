@@ -1,0 +1,20 @@
+docker_network.app_net: Creating...
+docker_network.app_net: Creation complete after 2s [id=bf9b8dac5fa17ef261c0392ccf28445a1370743fd51031ab3cb9af535fc6d098]
+docker_container.redis: Creating...
+docker_container.postgres: Creating...
+docker_container.postgres: Creation complete after 5s [id=60a742cb0bc89779ff3e0471c8ff1fade078bdaf00ef815aaed65e6b56c46b08]
+docker_container.redis: Creation complete after 6s [id=4569ebb4869fae3bf01d73035439b39f00b471336e70525d19002368eb12e1fc]
+docker_container.backend: Creating...
+docker_container.backend: Creation complete after 4s [id=8923cf909c66bf3504b76f119a065e1454183ff3465aa3a8ec4ab3fbb74daaca]
+docker_container.frontend: Creating...
+docker_container.frontend: Creation complete after 6s [id=886e1b2679a444e1957fc3f690c880f1c8953d76ebc4716ef49ce14a11ec7c36]
+
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_url = "http://localhost:8090"
+backend_container_name = "ssed-tf-backend"
+frontend_container_name = "ssed-tf-frontend"
+frontend_port = 8090
+network_name = "ssed-tf-net"

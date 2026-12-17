@@ -1,0 +1,11 @@
+=== Grafana datasource + dashboard evidence 2026-12-17T18:32:47+05:30 ===
+--- datasources ---
+Prometheus | prometheus | uid=prometheus | url=http://prometheus:9090
+--- datasource health ---
+{"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometheus API.","status":"OK"}
+--- dashboard panels ---
+TaskFlow Overview | panel 1: Request Throughput (requests/sec) | expr: sum(rate(http_requests_total[1m]))
+TaskFlow Overview | panel 2: Response Latency (p95 seconds) | expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))
+TaskFlow Overview | panel 3: HTTP Error Rate (5xx responses/sec) | expr: sum(rate(http_requests_total{status=~"5.."}[1m]))
+TaskFlow Overview | panel 4: Host CPU Utilization (%) | expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100)
+TaskFlow Overview | panel 5: Container Memory Working Set (bytes) | expr: sum(container_memory_working_set_bytes{container!=""})

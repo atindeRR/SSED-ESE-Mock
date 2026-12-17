@@ -1,0 +1,205 @@
+name: SSED ESE - CI Evaluation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ssed-ese-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    name: Validate configs, build images and run supported tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show run identity
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Commit: $GITHUB_SHA"
+          echo "Event: $GITHUB_EVENT_NAME"
+
+      - name: Create CI environment file (dummy local credentials)
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_DB=taskflow
+          POSTGRES_USER=taskflow_user
+          POSTGRES_PASSWORD=ci_test_password_123
+          DATABASE_URL=postgresql://taskflow_user:ci_test_password_123@postgres:5432/taskflow
+          REDIS_URL=redis://redis:6379
+          JWT_SECRET=ci_only_secret_change_for_real_deployment
+          PORT=3000
+          EOF
+
+      # ---------------- Configuration validation ----------------
+      - name: Validate application Docker Compose configuration
+        run: docker compose config --quiet
+
+      - name: Validate monitoring Docker Compose configuration
+        run: docker compose -f monitoring/docker-compose.yml config --quiet
+
+      - name: Validate shell script syntax
+        run: |
+          bash -n verify.sh
+          for f in vm/create-vm.sh vm/deploy-vm.sh; do bash -n "$f"; done
+
+      # ---------------- Build application images ----------------
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build frontend and backend images
+        run: docker compose build
+
+      # ---------------- Supported automated tests ----------------
+      - name: Start application stack
+        run: docker compose up -d
+
+      - name: Wait for application health through Nginx
+        run: |
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://localhost/health; then
+              echo
+              echo "Application is healthy"
+              exit 0
+            fi
+            echo "Waiting for application ($attempt/40)..."
+            sleep 3
+          done
+          docker compose ps
+          docker compose logs --no-color
+          exit 1
+
+      - name: Run API functional test through Nginx
+        run: |
+          set -euo pipefail
+          EMAIL="ci.user.${GITHUB_RUN_ID}@example.com"
+          curl --fail --silent -X POST http://localhost/api/auth/register \
+            -H 'Content-Type: application/json' \
+            -d "{\"name\":\"CI User\",\"email\":\"${EMAIL}\",\"password\":\"ci_password_123\"}" | jq -e '.user.email' >/dev/null
+          TOKEN=$(curl --fail --silent -X POST http://localhost/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"${EMAIL}\",\"password\":\"ci_password_123\"}" | jq -r '.token')
+          test -n "$TOKEN"
+          curl --fail --silent -X POST http://localhost/api/tasks \
+            -H "Authorization: Bearer ${TOKEN}" -H 'Content-Type: application/json' \
+            -d '{"title":"CI task","description":"created by GitHub Actions"}' | jq -e '.task.id' >/dev/null
+          curl --fail --silent http://localhost/api/tasks \
+            -H "Authorization: Bearer ${TOKEN}" | jq -e '.tasks | length >= 1' >/dev/null
+          echo "API register/login/task flow passed through Nginx"
+
+      - name: Run supported Lab 1 verification suite
+        run: |
+          chmod +x verify.sh
+          ./verify.sh -c verify.env --suite lab1 --strict -v
+
+      # ---------------- Kubernetes manifest validation ----------------
+      - name: Install kubeconform
+        run: |
+          curl -fsSL -o kubeconform.tar.gz \
+            https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar -xzf kubeconform.tar.gz
+          sudo mv kubeconform /usr/local/bin/kubeconform
+          kubeconform -v
+
+      - name: Validate Kubernetes manifests
+        run: kubeconform -strict -summary -kubernetes-version 1.30.0 k8s/
+
+      # ---------------- Terraform validation ----------------
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Validate Terraform formatting and configuration
+        run: |
+          terraform -chdir=terraform fmt -check -recursive
+          terraform -chdir=terraform init -backend=false -input=false
+          terraform -chdir=terraform validate
+
+      # ---------------- Helm chart validation ----------------
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+
+      - name: Lint and render Helm chart
+        run: |
+          helm lint --strict ./helm/ssed-makeup
+          helm template ssed-ci ./helm/ssed-makeup \
+            --set image.tag=1.0.0 --set replicaCount=3 --set service.port=80 > /dev/null
+
+      # ---------------- Monitoring configuration validation ----------------
+      - name: Validate monitoring YAML, dashboard JSON and Prometheus rules
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import glob, json, yaml
+          for f in glob.glob("monitoring/**/*.yml", recursive=True):
+              with open(f) as fh:
+                  yaml.safe_load(fh)
+              print("YAML OK:", f)
+          with open("monitoring/grafana/dashboards/taskflow-dashboard.json") as fh:
+              dash = json.load(fh)
+          panels = dash["panels"]
+          assert len(panels) >= 4, "dashboard needs at least 4 panels"
+          for p in panels:
+              assert p["targets"][0]["expr"].strip(), "empty PromQL in panel " + p["title"]
+          print("Dashboard OK:", dash["title"], "panels:", len(panels))
+          PY
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/monitoring:/etc/prometheus:ro" \
+            prom/prometheus:v2.55.1 check config /etc/prometheus/prometheus.yml
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/monitoring:/etc/prometheus:ro" \
+            prom/prometheus:v2.55.1 check rules /etc/prometheus/alerts.yml
+
+      # ---------------- Cleanup and artifacts ----------------
+      - name: Capture container status and logs
+        if: always()
+        run: |
+          mkdir -p ci-output
+          docker compose ps > ci-output/containers.txt 2>&1 || true
+          docker compose logs --no-color > ci-output/container-logs.txt 2>&1 || true
+
+      - name: Write run summary
+        if: always()
+        run: |
+          {
+            echo "## SSED ESE - CI Evaluation"
+            echo ""
+            echo "- Repository: \`$GITHUB_REPOSITORY\`"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Result: ${{ job.status }}"
+            echo ""
+            echo "Validated: Compose configs, Docker image builds, Lab 1 verification suite,"
+            echo "API functional flow, Kubernetes manifests (kubeconform), Terraform (fmt/init/validate),"
+            echo "Helm (lint/template) and monitoring config (YAML, dashboard JSON, promtool)."
+            echo ""
+            echo "Note: localhost-only checks (VirtualBox VM, Terraform apply/destroy against local Docker,"
+            echo "Minikube cluster tests, Helm live lifecycle, Prometheus/Grafana runtime) are not run on"
+            echo "GitHub-hosted runners."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload CI output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssed-ese-ci-output-${{ github.run_id }}
+          path: ci-output/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Cleanup containers
+        if: always()
+        run: docker compose down -v --remove-orphans || true

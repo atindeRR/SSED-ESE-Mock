@@ -1,0 +1,4 @@
+=== Lab 4 app functional test 2026-12-17T18:05:48+05:30 ===
+GET / -> HTTP 200
+GET /health -> {"status":"ok","postgres":"ok","redis":"ok"}
+POST /api/auth/login (existing k8s user) -> HTTP 200

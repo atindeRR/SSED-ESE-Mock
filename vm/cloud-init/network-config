@@ -1,0 +1,14 @@
+version: 2
+ethernets:
+  eth0:
+    match:
+      macaddress: "08:00:27:aa:bb:01"
+    set-name: eth0
+    dhcp4: true
+  eth1:
+    match:
+      macaddress: "08:00:27:aa:bb:02"
+    set-name: eth1
+    dhcp4: false
+    addresses:
+      - 192.168.56.150/24
