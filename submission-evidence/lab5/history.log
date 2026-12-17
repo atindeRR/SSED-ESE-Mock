@@ -1,0 +1,49 @@
+NAME: ssed-release
+LAST DEPLOYED: Thu Dec 17 15:57:29 2026
+NAMESPACE: ssed-demo
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+deployment "ssed-release-frontend" successfully rolled out
+REVISION	UPDATED                 	STATUS  	CHART            	APP VERSION	DESCRIPTION
+1       	Thu Dec 17 15:57:29 2026	deployed	ssed-makeup-1.0.0	1.0.0      	Install complete
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                               SELECTOR
+ssed-release-frontend   3/3     3            3           5s    frontend     localhost:5000/ssed-frontend:1.0.0   app=ssed-release-frontend
+{"status":"ok","postgres":"ok","redis":"ok"}
+DOCKER HANDS-ON PROJECT
+Release "ssed-release" has been upgraded. Happy Helming!
+NAME: ssed-release
+LAST DEPLOYED: Thu Dec 17 15:57:34 2026
+NAMESPACE: ssed-demo
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+deployment "ssed-release-frontend" successfully rolled out
+REVISION	UPDATED                 	STATUS    	CHART            	APP VERSION	DESCRIPTION
+1       	Thu Dec 17 15:57:29 2026	superseded	ssed-makeup-1.0.0	1.0.0      	Install complete
+2       	Thu Dec 17 15:57:34 2026	deployed  	ssed-makeup-1.0.0	1.0.0      	Upgrade complete
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                               SELECTOR
+ssed-release-frontend   3/3     3            3           12s   frontend     localhost:5000/ssed-frontend:2.0.0   app=ssed-release-frontend
+{"status":"ok","postgres":"ok","redis":"ok"}
+TASKFLOW 2.0.0 | WORKSPACE PREVIEW
+Connecting to 127.0.0.1 (127.0.0.1:80)
+  HTTP/1.1 403 Forbidden
+wget: server returned error: HTTP/1.1 403 Forbidden
+command terminated with exit code 1
+Rollback was a success! Happy Helming!
+deployment "ssed-release-frontend" successfully rolled out
+REVISION	UPDATED                 	STATUS    	CHART            	APP VERSION	DESCRIPTION
+1       	Thu Dec 17 15:57:29 2026	superseded	ssed-makeup-1.0.0	1.0.0      	Install complete
+2       	Thu Dec 17 15:57:34 2026	superseded	ssed-makeup-1.0.0	1.0.0      	Upgrade complete
+3       	Thu Dec 17 15:57:42 2026	deployed  	ssed-makeup-1.0.0	1.0.0      	Rollback to 1
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                               SELECTOR
+ssed-release-frontend   3/3     3            3           17s   frontend     localhost:5000/ssed-frontend:1.0.0   app=ssed-release-frontend
+{"status":"ok","postgres":"ok","redis":"ok"}
+DOCKER HANDS-ON PROJECT
+release "ssed-release" uninstalled
+NAME                                         READY   STATUS        RESTARTS   AGE
+pod/ssed-release-frontend-649c6b8ddb-57f6w   1/1     Terminating   0          5s
+pod/ssed-release-frontend-649c6b8ddb-jhvtr   1/1     Terminating   0          3s
+pod/ssed-release-frontend-649c6b8ddb-zhzqq   1/1     Terminating   0          4s
+namespace "ssed-demo" deleted
+Error from server (NotFound): namespaces "ssed-demo" not found

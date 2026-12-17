@@ -1,0 +1,35 @@
+  # docker_container.backend will be created
+  # docker_container.dependency["postgres"] will be created
+  # docker_container.dependency["redis"] will be created
+  # docker_container.frontend will be created
+  # docker_network.app will be created
+Plan: 5 to add, 0 to change, 0 to destroy.
+Plan: 5 to add, 0 to change, 0 to destroy.
+docker_network.app: Creating...
+docker_network.app: Creation complete after 2s [id=4565642dfedcb8e0992efcd99636c786155a5b4ec16ee0feacda91ce4b98dd4c]
+docker_container.dependency["redis"]: Creating...
+docker_container.dependency["postgres"]: Creating...
+docker_container.dependency["postgres"]: Creation complete after 2s [id=e83550ef595e1b600c6d825c0974f50ed08622d717a583a8a129f6688179083c]
+docker_container.dependency["redis"]: Creation complete after 2s [id=5f184097daf969c9d91e08a715dcaf8c3564ead35103695b230b1983ae889f2a]
+docker_container.backend: Creating...
+docker_container.backend: Creation complete after 1s [id=421f746d8ba3cb592804fdb955881fa00dcbc800d962047125555456cf739c71]
+docker_container.frontend: Creating...
+docker_container.frontend: Creation complete after 2s [id=a188126657568480efeffbe65d008fdee981025e5a7df20d502a2e385cedd581]
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+app_url = "http://127.0.0.1:8082"
+docker_container.backend
+docker_container.dependency["postgres"]
+docker_container.dependency["redis"]
+docker_container.frontend
+docker_network.app
+plan -detailed-exitcode returned 0
+{"status":"ok","postgres":"ok","redis":"ok"}
+  # docker_container.frontend must be replaced
+          - value = "initial" -> null
+          + value = "reviewed"
+Plan: 1 to add, 0 to change, 1 to destroy.
+Plan: 1 to add, 0 to change, 1 to destroy.
+docker_container.frontend: Destruction complete after 0s
+docker_container.frontend: Creation complete after 1s [id=44cf5804b1734b8ef16711f7ea60c634072a891c45f37a4065fdd2505dbc36fe]
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+reviewed

@@ -1,0 +1,26 @@
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "TaskFlowDown",
+          "instance": "backend:3000",
+          "job": "taskflow"
+        },
+        "annotations": {
+          "summary": "Prometheus cannot scrape the TaskFlow API"
+        },
+        "state": "firing",
+        "activeAt": "2026-12-17T10:31:57.273721788Z",
+        "value": "0e+00"
+      }
+    ]
+  }
+}
+{"status":"ok","postgres":"ok","redis":"ok"}{
+  "status": "success",
+  "data": {
+    "alerts": []
+  }
+}

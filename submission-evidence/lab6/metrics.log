@@ -1,0 +1,52 @@
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 2 rules found
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 2 rules found
+
+[
+  "http://cadvisor:8080/metrics",
+  "up"
+]
+[
+  "http://node-exporter:9100/metrics",
+  "up"
+]
+[
+  "http://backend:3000/metrics",
+  "up"
+]
+# HELP http_requests_total Total number of HTTP requests handled
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status="200"} 201
+http_requests_total{method="GET",route="unmatched",status="404"} 5
+http_requests_total{method="GET",route="/api/tasks",status="401"} 2
+# HELP http_request_duration_seconds HTTP request duration in seconds
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_bucket{method="GET",route="/health",le="0.005"} 176
+http_request_duration_seconds_bucket{method="GET",route="/health",le="0.01"} 196
+http_request_duration_seconds_bucket{method="GET",route="/health",le="0.025"} 199
+http_request_duration_seconds_bucket{method="GET",route="/health",le="0.05"} 200
+http_request_duration_seconds_bucket{method="GET",route="/health",le="0.1"} 201
+http_request_duration_seconds_bucket{method="GET",route="/health",le="0.25"} 201
+http_request_duration_seconds_bucket{method="GET",route="/health",le="0.5"} 201
+http_request_duration_seconds_bucket{method="GET",route="/health",le="1"} 201
+http_request_duration_seconds_bucket{method="GET",route="/health",le="2.5"} 201
+http_request_duration_seconds_bucket{method="GET",route="/health",le="5"} 201
+http_request_duration_seconds_bucket{method="GET",route="/health",le="10"} 201
+http_request_duration_seconds_bucket{method="GET",route="/health",le="+Inf"} 201
+http_request_duration_seconds_sum{method="GET",route="/health"} 0.6516113419999998
+http_request_duration_seconds_count{method="GET",route="/health"} 201
+http_request_duration_seconds_bucket{method="GET",route="unmatched",le="0.005"} 4
+http_request_duration_seconds_bucket{method="GET",route="unmatched",le="0.01"} 5
+http_request_duration_seconds_bucket{method="GET",route="unmatched",le="0.025"} 5
+Request throughput All requests success [[1797503607.438, '0.1871475']]
+Response latency p95 success [[1797503607.444, '0.00475']]
+Server errors 5xx success [[1797503607.45, '0']]
+Docker VM utilization CPU success [[1797503607.455, '5.009090909090908']]
+Docker VM utilization Memory success [[1797503607.46, '21.968275199900678']]
+API scrape availability Up success [[1797503607.465, '1']]
