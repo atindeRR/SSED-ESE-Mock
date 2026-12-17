@@ -1,0 +1,365 @@
+﻿docker_network.app_net: Refreshing state... [id=fe81a964849fcc184cd8e7a7277d76f86cbfda94f3d62ae4df8de2d9f1f17207]
+docker_image.redis: Refreshing state... [id=sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fberedis:7-alpine]
+docker_image.frontend: Refreshing state... [id=sha256:fdb1d9bb8606c7795003d7cb0c41737488ec73ec9c289c7fc6b2b63cac675d70localhost:5000/ssed-frontend:1.0.0]
+docker_image.postgres: Refreshing state... [id=sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2epostgres:16-alpine]
+docker_image.backend: Refreshing state... [id=sha256:87cd14247cc036bed48637246dde2cc566cc3b0dda2863f3e194947fb3ac6dfelocalhost:5000/ssed-backend:1.0.0]
+docker_container.redis: Refreshing state... [id=63a437bbe0e3b2088e05b4ff24489338b0b03c4a2915614211a24cf3fd838dbb]
+docker_container.postgres: Refreshing state... [id=7f4fa744e59ff0fc8d19e95b559fdb2c4b67edb04c732671ef2a615715fa6397]
+docker_container.backend: Refreshing state... [id=b78dad0401b77a66c1f30ccb23dc0c1df055efed387ec83465fe02cd76373468]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # docker_container.backend will be destroyed
+  - resource "docker_container" "backend" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "npm",
+          - "start",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "b78dad0401b7" -> null
+      - id                                          = "b78dad0401b77a66c1f30ccb23dc0c1df055efed387ec83465fe02cd76373468" -> null
+      - image                                       = "sha256:87cd14247cc036bed48637246dde2cc566cc3b0dda2863f3e194947fb3ac6dfe" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "local" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tf-taskflow-backend" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "36:c2:de:e5:ba:83"
+              - network_name              = "tf-taskflow-net"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+      - working_dir                                 = "/app" -> null
+        # (7 unchanged attributes hidden)
+
+      - labels {
+          - label = "project" -> null
+          - value = "tf-taskflow" -> null
+        }
+      - labels {
+          - label = "tier" -> null
+          - value = "backend" -> null
+        }
+
+      - networks_advanced {
+          - aliases      = [
+              - "backend",
+            ] -> null
+          - name         = "tf-taskflow-net" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # docker_container.postgres will be destroyed
+  - resource "docker_container" "postgres" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "postgres",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "7f4fa744e59f" -> null
+      - id                                          = "7f4fa744e59ff0fc8d19e95b559fdb2c4b67edb04c732671ef2a615715fa6397" -> null
+      - image                                       = "sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "local" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tf-taskflow-postgres" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "82:d4:87:02:fd:18"
+              - network_name              = "tf-taskflow-net"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGINT" -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+      - working_dir                                 = "/" -> null
+        # (6 unchanged attributes hidden)
+
+      - labels {
+          - label = "project" -> null
+          - value = "tf-taskflow" -> null
+        }
+      - labels {
+          - label = "tier" -> null
+          - value = "database" -> null
+        }
+
+      - mounts {
+          - read_only = true -> null
+          - source    = "C:/Users/VANSHIKA/Downloads/ssed mock/backend/db/init.sql" -> null
+          - target    = "/docker-entrypoint-initdb.d/init.sql" -> null
+          - type      = "bind" -> null
+        }
+
+      - networks_advanced {
+          - aliases      = [
+              - "postgres",
+            ] -> null
+          - name         = "tf-taskflow-net" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # docker_container.redis will be destroyed
+  - resource "docker_container" "redis" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "redis-server",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = [] -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "63a437bbe0e3" -> null
+      - id                                          = "63a437bbe0e3b2088e05b4ff24489338b0b03c4a2915614211a24cf3fd838dbb" -> null
+      - image                                       = "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "local" -> null
+      - log_opts                                    = {} -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 0 -> null
+      - must_run                                    = true -> null
+      - name                                        = "tf-taskflow-redis" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.24.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "62:1c:53:cb:c2:0c"
+              - network_name              = "tf-taskflow-net"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "unless-stopped" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 60 -> null
+      - working_dir                                 = "/data" -> null
+        # (7 unchanged attributes hidden)
+
+      - labels {
+          - label = "project" -> null
+          - value = "tf-taskflow" -> null
+        }
+      - labels {
+          - label = "tier" -> null
+          - value = "cache" -> null
+        }
+
+      - networks_advanced {
+          - aliases      = [
+              - "redis",
+            ] -> null
+          - name         = "tf-taskflow-net" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.backend will be destroyed
+  - resource "docker_image" "backend" {
+      - id           = "sha256:87cd14247cc036bed48637246dde2cc566cc3b0dda2863f3e194947fb3ac6dfelocalhost:5000/ssed-backend:1.0.0" -> null
+      - image_id     = "sha256:87cd14247cc036bed48637246dde2cc566cc3b0dda2863f3e194947fb3ac6dfe" -> null
+      - keep_locally = true -> null
+      - name         = "localhost:5000/ssed-backend:1.0.0" -> null
+      - repo_digest  = "localhost:5000/ssed-backend@sha256:87cd14247cc036bed48637246dde2cc566cc3b0dda2863f3e194947fb3ac6dfe" -> null
+    }
+
+  # docker_image.frontend will be destroyed
+  - resource "docker_image" "frontend" {
+      - id           = "sha256:fdb1d9bb8606c7795003d7cb0c41737488ec73ec9c289c7fc6b2b63cac675d70localhost:5000/ssed-frontend:1.0.0" -> null
+      - image_id     = "sha256:fdb1d9bb8606c7795003d7cb0c41737488ec73ec9c289c7fc6b2b63cac675d70" -> null
+      - keep_locally = true -> null
+      - name         = "localhost:5000/ssed-frontend:1.0.0" -> null
+      - repo_digest  = "localhost:5000/ssed-frontend@sha256:fdb1d9bb8606c7795003d7cb0c41737488ec73ec9c289c7fc6b2b63cac675d70" -> null
+    }
+
+  # docker_image.postgres will be destroyed
+  - resource "docker_image" "postgres" {
+      - id           = "sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2epostgres:16-alpine" -> null
+      - image_id     = "sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e" -> null
+      - keep_locally = true -> null
+      - name         = "postgres:16-alpine" -> null
+      - repo_digest  = "postgres@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e" -> null
+    }
+
+  # docker_image.redis will be destroyed
+  - resource "docker_image" "redis" {
+      - id           = "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fberedis:7-alpine" -> null
+      - image_id     = "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe" -> null
+      - keep_locally = true -> null
+      - name         = "redis:7-alpine" -> null
+      - repo_digest  = "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe" -> null
+    }
+
+  # docker_network.app_net will be destroyed
+  - resource "docker_network" "app_net" {
+      - attachable   = false -> null
+      - driver       = "bridge" -> null
+      - id           = "fe81a964849fcc184cd8e7a7277d76f86cbfda94f3d62ae4df8de2d9f1f17207" -> null
+      - ingress      = false -> null
+      - internal     = false -> null
+      - ipam_driver  = "default" -> null
+      - ipam_options = {} -> null
+      - ipv6         = false -> null
+      - name         = "tf-taskflow-net" -> null
+      - options      = {
+          - "com.docker.network.enable_ipv4" = "true"
+          - "com.docker.network.enable_ipv6" = "false"
+        } -> null
+      - scope        = "local" -> null
+
+      - ipam_config {
+          - aux_address = {} -> null
+          - gateway     = "172.24.0.1" -> null
+          - subnet      = "172.24.0.0/16" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - labels {
+          - label = "environment" -> null
+          - value = "local" -> null
+        }
+      - labels {
+          - label = "managed-by" -> null
+          - value = "terraform" -> null
+        }
+      - labels {
+          - label = "project" -> null
+          - value = "tf-taskflow" -> null
+        }
+    }
+
+Plan: 0 to add, 0 to change, 8 to destroy.
+
+Changes to Outputs:
+  - app_url                 = "http://localhost:8082" -> null
+  - frontend_container_name = "tf-taskflow-frontend" -> null
+  - network_name            = "tf-taskflow-net" -> null
+docker_image.frontend: Destroying... [id=sha256:fdb1d9bb8606c7795003d7cb0c41737488ec73ec9c289c7fc6b2b63cac675d70localhost:5000/ssed-frontend:1.0.0]
+docker_container.backend: Destroying... [id=b78dad0401b77a66c1f30ccb23dc0c1df055efed387ec83465fe02cd76373468]
+docker_image.frontend: Destruction complete after 0s
+docker_container.backend: Destruction complete after 1s
+docker_container.redis: Destroying... [id=63a437bbe0e3b2088e05b4ff24489338b0b03c4a2915614211a24cf3fd838dbb]
+docker_image.backend: Destroying... [id=sha256:87cd14247cc036bed48637246dde2cc566cc3b0dda2863f3e194947fb3ac6dfelocalhost:5000/ssed-backend:1.0.0]
+docker_image.backend: Destruction complete after 0s
+docker_container.postgres: Destroying... [id=7f4fa744e59ff0fc8d19e95b559fdb2c4b67edb04c732671ef2a615715fa6397]
+docker_container.redis: Destruction complete after 0s
+docker_image.redis: Destroying... [id=sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fberedis:7-alpine]
+docker_image.redis: Destruction complete after 0s
+docker_container.postgres: Destruction complete after 0s
+docker_network.app_net: Destroying... [id=fe81a964849fcc184cd8e7a7277d76f86cbfda94f3d62ae4df8de2d9f1f17207]
+docker_image.postgres: Destroying... [id=sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2epostgres:16-alpine]
+docker_image.postgres: Destruction complete after 0s
+docker_network.app_net: Destruction complete after 3s
+
+Destroy complete! Resources: 8 destroyed.

@@ -1,0 +1,112 @@
+=== docker compose ps ===
+NAME                  IMAGE                                COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+ssedmock-backend-1    localhost:5000/ssed-backend:1.0.0    "docker-entrypoint.s…"   backend    35 minutes ago   Up 35 minutes (healthy)   3000/tcp
+ssedmock-frontend-1   localhost:5000/ssed-frontend:1.0.0   "/docker-entrypoint.…"   frontend   35 minutes ago   Up 35 minutes             0.0.0.0:80->80/tcp, [::]:80->80/tcp
+ssedmock-postgres-1   postgres:16-alpine                   "docker-entrypoint.s…"   postgres   35 minutes ago   Up 35 minutes (healthy)   5432/tcp
+ssedmock-redis-1      redis:7-alpine                       "docker-entrypoint.s…"   redis      35 minutes ago   Up 35 minutes (healthy)   6379/tcp
+
+=== docker network inspect ssed-app-net ===
+[
+    {
+        "Name": "ssed-app-net",
+        "Id": "355166fcf6276736c80b6891f1018e16db77028ea9a8ca6dddfcd977b3c06cb4",
+        "Created": "2026-12-17T20:13:08.714137142Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.23.0.0/16",
+                    "Gateway": "172.23.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "ab828c7488fa9bc5b35eacef233b289a9bf8622e83a882074bf63963a06ec0c9",
+            "com.docker.compose.network": "app-net",
+            "com.docker.compose.project": "ssedmock",
+            "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+            "0acb83eb9928a1f2a6a9dae65eb9b63185d78685dea36b446a44b0a35a67ff1c": {
+                "Name": "ssedmock-backend-1",
+                "EndpointID": "a34609bcb715d59e0264db949fd2e31fcf3f30ba2283581a6e5b4009dcc17dca",
+                "MacAddress": "86:bc:8f:2b:c9:20",
+                "IPv4Address": "172.23.0.4/16",
+                "IPv6Address": ""
+            },
+            "2bc001efb16f4101832dea5da5f598ebadba1fbaa3eae772e5b856de5de0c5e8": {
+                "Name": "ssedmock-frontend-1",
+                "EndpointID": "6dc69a9d6b661df2b70d68ca2188c88e51c30d80ff1c8202635b5c6a55f6cf10",
+                "MacAddress": "5a:38:d9:43:5b:4e",
+                "IPv4Address": "172.23.0.5/16",
+                "IPv6Address": ""
+            },
+            "cc43f47f9a24054ac2df42425d688511d1b2faf31b68633d0d055e8a22dee013": {
+                "Name": "ssedmock-redis-1",
+                "EndpointID": "5f1145cfe9bf1e5f983305bd7153c7c39148d3e24bbfd704a98a73d682bc95ad",
+                "MacAddress": "5e:23:28:74:b8:ba",
+                "IPv4Address": "172.23.0.3/16",
+                "IPv6Address": ""
+            },
+            "e43fe61feb18ca68f950babb63b5ca96d4efe9abe9ed8505edf4f0de546bf499": {
+                "Name": "monitoring-prometheus-1",
+                "EndpointID": "bd353cda850b305f908efc3d9b161309d1e426fb45c654d8b167ae8da859947e",
+                "MacAddress": "42:3a:fc:77:3c:42",
+                "IPv4Address": "172.23.0.6/16",
+                "IPv6Address": ""
+            },
+            "f2c9557bbc83b1c231a9af3624b3c558fd71e9da53fd90e92bf27b05a8c6b317": {
+                "Name": "ssedmock-postgres-1",
+                "EndpointID": "b88677c3b583aed7c67a5cb1e86a8579823e4f9aa2b801ab1ea1237edb0d6643",
+                "MacAddress": "7a:5f:1d:e8:08:9c",
+                "IPv4Address": "172.23.0.2/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.23.0.0/16": {
+                        "IPsInUse": 8,
+                        "DynamicIPsAvailable": 65528
+                    }
+                }
+            }
+        }
+    }
+]
+
+=== nginx -t ===
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+=== curl -sI http://127.0.0.1:80 ===
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Thu, 17 Dec 2026 20:48:50 GMT
+Content-Type: text/html
+Content-Length: 368
+Last-Modified: Thu, 17 Dec 2026 20:11:31 GMT
+Connection: keep-alive
+ETag: "6b2441f3-170"
+Accept-Ranges: bytes
+
+
+=== curl -s http://127.0.0.1:80/health ===
+{"status":"ok","postgres":"ok","redis":"ok"}

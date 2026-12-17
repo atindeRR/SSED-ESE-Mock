@@ -1,0 +1,29 @@
+=== Local Registry Catalog ===
+{"repositories":["ssed-backend","ssed-frontend"]}
+
+=== Registry Tags ===
+{"name":"ssed-frontend","tags":["2.0.0","1.0.0"]}
+
+{"name":"ssed-backend","tags":["1.0.0"]}
+
+=== VM Health Check (192.168.56.10) ===
+{"status":"ok","postgres":"ok","redis":"ok"}
+=== VM Containers & UFW via SSH ===
+NAMES               IMAGE                                   STATUS         PORTS
+taskflow-frontend   192.168.56.1:5000/ssed-frontend:1.0.0   Up 6 minutes   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+taskflow-backend    192.168.56.1:5000/ssed-backend:1.0.0    Up 6 minutes   3000/tcp
+taskflow-redis      redis:7-alpine                          Up 6 minutes   6379/tcp
+taskflow-postgres   postgres:16-alpine                      Up 7 minutes   5432/tcp
+
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp (OpenSSH)           ALLOW IN    Anywhere                  
+80/tcp                     ALLOW IN    Anywhere                  
+22/tcp (OpenSSH (v6))      ALLOW IN    Anywhere (v6)             
+80/tcp (v6)                ALLOW IN    Anywhere (v6)             
+
