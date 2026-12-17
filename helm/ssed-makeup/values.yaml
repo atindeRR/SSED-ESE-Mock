@@ -1,0 +1,19 @@
+replicaCount: 3
+
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 80
+  nodePort: null
+
+backend:
+  enabled: false
+  serviceName: ssed-backend-svc
+  port: 3000
+
+resources: {}
