@@ -1,0 +1,57 @@
+x-common: &common
+  restart: unless-stopped
+  networks: [app-net]
+x-health: &health
+  interval: 5s
+  timeout: 4s
+  retries: 15
+services:
+  postgres:
+    <<: *common
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database password}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+  redis:
+    <<: *common
+    image: redis:7-alpine
+    healthcheck:
+      <<: *health
+      test: ["CMD", "redis-cli", "ping"]
+  backend:
+    <<: *common
+    image: localhost:5001/ssed-backend:1.0.0
+    build: ./backend
+    environment:
+      PORT: "3100"
+      DATABASE_URL: ${DATABASE_URL:?Set database URL}
+      REDIS_URL: ${REDIS_URL}
+      JWT_SECRET: ${JWT_SECRET:?Set signing key}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3100/health"]
+  frontend:
+    <<: *common
+    build: ./frontend
+    image: localhost:5001/ssed-frontend:1.0.0
+    ports: ["${WEB_BIND:-127.0.0.1}:80:80"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+networks:
+  app-net:
+    driver: bridge
+volumes:
+  data: {}

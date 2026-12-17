@@ -1,0 +1,37 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - metrics:/prometheus
+    networks: [default, app]
+  grafana:
+    image: grafana/grafana:12.1.1
+    ports: ["127.0.0.1:3300:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASS:?Set Grafana password}
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    ports: ["127.0.0.1:9100:9100"]
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+    command: ["--path.procfs=/host/proc", "--path.sysfs=/host/sys"]
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    ports: ["127.0.0.1:8085:8080"]
+    cgroup: host
+    volumes:
+      - /sys:/sys:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+networks:
+  app:
+    external: true
+    name: ssed-ese-mock_app-net
+volumes:
+  metrics: {}

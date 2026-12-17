@@ -1,0 +1,19 @@
+NAME                       IMAGE                                COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+ssed-ese-mock-backend-1    localhost:5001/ssed-backend:1.0.0    "docker-entrypoint.s…"   backend    36 seconds ago   Up 28 seconds (healthy)   3100/tcp
+ssed-ese-mock-frontend-1   localhost:5001/ssed-frontend:1.0.0   "/docker-entrypoint.…"   frontend   36 seconds ago   Up 22 seconds (healthy)   127.0.0.1:80->80/tcp
+ssed-ese-mock-postgres-1   postgres:16-alpine                   "docker-entrypoint.s…"   postgres   36 seconds ago   Up 34 seconds (healthy)   5432/tcp
+ssed-ese-mock-redis-1      redis:7-alpine                       "docker-entrypoint.s…"   redis      36 seconds ago   Up 35 seconds (healthy)   6379/tcp
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/17 16:17:25 [notice] 76#76: signal process started
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Thu, 17 Dec 2026 16:17:25 GMT
+Content-Type: text/html
+Content-Length: 368
+Last-Modified: Thu, 17 Dec 2026 16:15:41 GMT
+Connection: keep-alive
+ETag: "6b240aad-170"
+Accept-Ranges: bytes
+
+{"status":"ok","postgres":"ok","redis":"ok"}

@@ -1,0 +1,191 @@
+data.docker_network.app: Reading...
+docker_network.edge: Refreshing state... [id=94edfc23464d42cefc3efea4af906eb26359f0004af2b67704c4f66c59edf1d7]
+data.docker_network.app: Read complete after 0s [id=04cc22482ca08b6e2ea3ea4d586850fb4b37c7b5b046a70822481b2cd807c4f0]
+docker_container.preview: Refreshing state... [id=22f2554e140e9f56457d416d078962933cc57c8bdb5b40762de0ac70ece0c077]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # docker_container.preview must be replaced
+-/+ resource "docker_container" "preview" {
+      + bridge                                      = (known after apply)
+      ~ command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [] -> (known after apply)
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "22f2554e140e" -> (known after apply)
+      ~ id                                          = "22f2554e140e9f56457d416d078962933cc57c8bdb5b40762de0ac70ece0c077" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "taskflow-preview"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.18.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.18.0.6"
+              - ip_prefix_length          = 16
+              - mac_address               = "56:93:a6:df:a4:18"
+              - network_name              = "ssed-ese-mock_app-net"
+                # (2 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.19.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.19.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "02:36:1b:d9:6f:ed"
+              - network_name              = "taskflow-preview"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGQUIT" -> (known after apply)
+      ~ stop_timeout                                = 0 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - working_dir                                 = "/" -> null
+        # (21 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      - labels { # forces replacement
+          - label = "stage" -> null
+          - value = "preview" -> null
+        }
+      + labels { # forces replacement
+          + label = "stage"
+          + value = "reviewed"
+        }
+
+        # (3 unchanged blocks hidden)
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+data.docker_network.app: Reading...
+docker_network.edge: Refreshing state... [id=94edfc23464d42cefc3efea4af906eb26359f0004af2b67704c4f66c59edf1d7]
+data.docker_network.app: Read complete after 0s [id=04cc22482ca08b6e2ea3ea4d586850fb4b37c7b5b046a70822481b2cd807c4f0]
+docker_container.preview: Refreshing state... [id=22f2554e140e9f56457d416d078962933cc57c8bdb5b40762de0ac70ece0c077]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # docker_container.preview must be replaced
+-/+ resource "docker_container" "preview" {
+      + bridge                                      = (known after apply)
+      ~ command                                     = [
+          - "nginx",
+          - "-g",
+          - "daemon off;",
+        ] -> (known after apply)
+      + container_logs                              = (known after apply)
+      - cpu_shares                                  = 0 -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      ~ entrypoint                                  = [
+          - "/docker-entrypoint.sh",
+        ] -> (known after apply)
+      ~ env                                         = [] -> (known after apply)
+      + exit_code                                   = (known after apply)
+      - group_add                                   = [] -> null
+      ~ hostname                                    = "22f2554e140e" -> (known after apply)
+      ~ id                                          = "22f2554e140e9f56457d416d078962933cc57c8bdb5b40762de0ac70ece0c077" -> (known after apply)
+      ~ init                                        = false -> (known after apply)
+      ~ ipc_mode                                    = "private" -> (known after apply)
+      ~ log_driver                                  = "json-file" -> (known after apply)
+      - log_opts                                    = {} -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 0 -> null
+      - memory_swap                                 = 0 -> null
+        name                                        = "taskflow-preview"
+      ~ network_data                                = [
+          - {
+              - gateway                   = "172.18.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.18.0.6"
+              - ip_prefix_length          = 16
+              - mac_address               = "56:93:a6:df:a4:18"
+              - network_name              = "ssed-ese-mock_app-net"
+                # (2 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.19.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.19.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "02:36:1b:d9:6f:ed"
+              - network_name              = "taskflow-preview"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> (known after apply)
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      ~ runtime                                     = "runc" -> (known after apply)
+      ~ security_opts                               = [] -> (known after apply)
+      ~ shm_size                                    = 64 -> (known after apply)
+      ~ stop_signal                                 = "SIGQUIT" -> (known after apply)
+      ~ stop_timeout                                = 0 -> (known after apply)
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - working_dir                                 = "/" -> null
+        # (21 unchanged attributes hidden)
+
+      ~ healthcheck (known after apply)
+
+      - labels { # forces replacement
+          - label = "stage" -> null
+          - value = "preview" -> null
+        }
+      + labels { # forces replacement
+          + label = "stage"
+          + value = "reviewed"
+        }
+
+        # (3 unchanged blocks hidden)
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+docker_container.preview: Destroying... [id=22f2554e140e9f56457d416d078962933cc57c8bdb5b40762de0ac70ece0c077]
+docker_container.preview: Destruction complete after 1s
+docker_container.preview: Creating...
+docker_container.preview: Creation complete after 1s [id=a5dc31d59e46f99032da18d882373158ace6a1f49d922850a8f6e57a147bcecd]
+
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+
+Outputs:
+
+app_url = "http://127.0.0.1:8082"

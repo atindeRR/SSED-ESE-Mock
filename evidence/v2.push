@@ -1,0 +1,16 @@
+The push refers to repository [localhost:5001/ssed-frontend]
+b1a1eb3d637b: Waiting
+1d9cbdb003be: Layer already exists
+fe562dcdb6ed: Waiting
+44136fa355b3: Already exists
+e914c6e98e37: Layer already exists
+44fa0a5a779f: Layer already exists
+0151c82f84a9: Layer already exists
+98104829f3fe: Layer already exists
+5b007991a82e: Layer already exists
+589002ba0eae: Layer already exists
+d631a49fb4f7: Layer already exists
+8f7c784e2471: Layer already exists
+b1a1eb3d637b: Pushed
+fe562dcdb6ed: Pushed
+2.0.0: digest: sha256:0a87174c08ee06d6d0723de4371340d23dd1ae5f7deb8570b8513b7076523f22 size: 856

@@ -1,0 +1,12 @@
+Name                    State             IPv4             Image               Zone
+ssed-vm                 Running           10.97.0.242      Ubuntu 24.04 LTS    zone1
+                                          172.17.0.1
+                                          172.18.0.1
+{"status":"ok","postgres":"ok","redis":"ok"}
+22 connected=True
+80 connected=True
+3000 connected=False
+3100 connected=False
+3001 connected=False
+5432 connected=False
+6379 connected=False

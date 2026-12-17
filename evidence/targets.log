@@ -1,0 +1,15 @@
+{
+  "scrapeUrl": "http://cadvisor:8080/metrics",
+  "health": "up",
+  "lastError": ""
+}
+{
+  "scrapeUrl": "http://node-exporter:9100/metrics",
+  "health": "up",
+  "lastError": ""
+}
+{
+  "scrapeUrl": "http://backend:3100/metrics",
+  "health": "up",
+  "lastError": ""
+}

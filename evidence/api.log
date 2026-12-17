@@ -1,0 +1,18 @@
+http://127.0.0.1
+POST auth/register 201 
+POST auth/login 200 
+POST tasks 201 
+GET tasks 200 postgres
+GET tasks 200 redis-cache
+PATCH tasks/1 200 
+DELETE tasks/1 200 
+GET tasks 200 postgres
+http://127.0.0.2:8080
+POST auth/register 201 
+POST auth/login 200 
+POST tasks 201 
+GET tasks 200 postgres
+GET tasks 200 redis-cache
+PATCH tasks/1 200 
+DELETE tasks/1 200 
+GET tasks 200 postgres

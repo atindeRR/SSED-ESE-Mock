@@ -1,0 +1,35 @@
+{
+  "query": "sum(rate(http_requests_total[1m]))",
+  "sample": [
+    1797524592.730,
+    "0.38004610621703133"
+  ]
+}
+{
+  "query": "histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket[1m])))",
+  "sample": [
+    1797524592.747,
+    "0.022970844767698416"
+  ]
+}
+{
+  "query": "sum(rate(http_requests_total{status=~\"[45]..\"}[1m])) or vector(0)",
+  "sample": [
+    1797524592.768,
+    "0"
+  ]
+}
+{
+  "query": "100 * (1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m])))",
+  "sample": [
+    1797524592.783,
+    "7.9611908559277245"
+  ]
+}
+{
+  "query": "up{job=\"taskflow\"}",
+  "sample": [
+    1797524592.800,
+    "1"
+  ]
+}

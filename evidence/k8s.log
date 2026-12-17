@@ -1,0 +1,29 @@
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/ssed-backend-5668499f58-9lgrm    1/1     Running   0          12s
+pod/ssed-frontend-8444fcd984-2kscs   1/1     Running   0          12s
+pod/ssed-frontend-8444fcd984-5fjhh   1/1     Running   0          12s
+pod/ssed-frontend-8444fcd984-mw462   1/1     Running   0          12s
+pod/ssed-postgres-868c979977-qdt6w   1/1     Running   0          12s
+pod/ssed-redis-8484b7f49f-m7zq5      1/1     Running   0          12s
+
+NAME                        TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend             ClusterIP   10.104.189.97    <none>        3100/TCP       12s
+service/postgres            ClusterIP   10.99.154.145    <none>        5432/TCP       12s
+service/redis               ClusterIP   10.100.223.201   <none>        6379/TCP       12s
+service/ssed-frontend-svc   NodePort    10.110.117.117   <none>        80:30080/TCP   12s
+
+NAME                           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/pgdata   Bound    pvc-96c8d861-e5bb-4daa-8896-5b184af32e26   1Gi        RWO            standard       <unset>                 12s
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/ssed-backend-5668499f58-9lgrm    1/1     Running   0          5m28s
+pod/ssed-frontend-8444fcd984-82jpk   1/1     Running   0          98s
+pod/ssed-frontend-8444fcd984-mw462   1/1     Running   0          5m28s
+pod/ssed-frontend-8444fcd984-qnqgd   1/1     Running   0          5m10s
+pod/ssed-postgres-868c979977-qdt6w   1/1     Running   0          5m28s
+pod/ssed-redis-8484b7f49f-m7zq5      1/1     Running   0          5m28s
+
+NAME                        TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend             ClusterIP   10.104.189.97    <none>        3100/TCP       5m28s
+service/postgres            ClusterIP   10.99.154.145    <none>        5432/TCP       5m28s
+service/redis               ClusterIP   10.100.223.201   <none>        6379/TCP       5m28s
+service/ssed-frontend-svc   NodePort    10.110.117.117   <none>        80:30080/TCP   5m28s

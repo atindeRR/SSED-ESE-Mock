@@ -1,0 +1,1 @@
+{"status":"success","data":{"alerts":[{"labels":{"alertname":"BackendDown","instance":"backend:3100","job":"taskflow"},"annotations":{"summary":"TaskFlow API scrape failed"},"state":"firing","activeAt":"2026-12-17T16:22:02.273721788Z","value":"0e+00"}]}}

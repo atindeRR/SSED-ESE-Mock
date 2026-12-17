@@ -1,0 +1,86 @@
+name: TaskFlow CD
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Publish new images or test the existing Docker Hub release
+        type: choice
+        options: [publish, verify-existing]
+        default: publish
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'AbhishekTripathi2005/SSED-ESE-Mock' && github.ref == 'refs/heads/main' && inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: cd-${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Authenticate with Docker Hub
+        env:
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "::error::Missing DOCKERHUB_TOKEN"; exit 1; }
+          printf '%s' "$TOKEN" | docker login -u abhishektri2005 --password-stdin
+      - name: Build and publish backend
+        run: |
+          docker build -t "abhishektri2005/ssed-backend:$TAG" backend
+          docker push "abhishektri2005/ssed-backend:$TAG"
+      - name: Build and publish frontend
+        run: |
+          docker build --build-arg VERSION="$TAG" -t "abhishektri2005/ssed-frontend:$TAG" frontend
+          docker push "abhishektri2005/ssed-frontend:$TAG"
+      - id: version
+        run: echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Sign out
+        if: always()
+        run: docker logout
+
+  deploy:
+    needs: publish
+    if: >-
+      always() && !cancelled() &&
+      github.repository == 'AbhishekTripathi2005/SSED-ESE-Mock' &&
+      github.ref == 'refs/heads/main' &&
+      (inputs.mode == 'verify-existing' || needs.publish.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      IMAGE_TAG: ${{ inputs.mode == 'verify-existing' && '1.0.0' || needs.publish.outputs.tag }}
+      COMPOSE_FILE: docker-compose.deploy.yml
+      COMPOSE_PROJECT_NAME: ssed-cd-${{ github.run_id }}
+      WEB_PORT: '8080'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pull Docker Hub images with Compose
+        run: |
+          test -n "$IMAGE_TAG"
+          bash setup-env.sh
+          docker compose config --images
+          docker compose pull --quiet
+      - name: Deploy application on runner
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 120
+          docker compose ps
+      - name: Check API and dependencies
+        run: curl -fsS http://127.0.0.1:8080/health | jq -e '.status=="ok" and .postgres=="ok" and .redis=="ok"'
+      - name: Check frontend accessibility
+        run: |
+          curl -fsSI http://127.0.0.1:8080/
+          curl -fsS http://127.0.0.1:8080/ | grep -F '<title>TaskFlow</title>'
+      - name: Verify task persistence and Redis caching
+        run: python3 scripts/check-storage.py
+      - name: Remove disposable deployment
+        if: always() && hashFiles('.env.example') != ''
+        run: |
+          if test -f .env; then docker compose down -v; fi
