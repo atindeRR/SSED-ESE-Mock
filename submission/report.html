@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI316B DevOps Practical Report — Vidhu Srivastava</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-left { content: "Vidhu Srivastava | Roll No. 2400291530209"; font-size: 9pt; color: #64748b; font-family: 'Segoe UI', Arial, sans-serif; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; color: #64748b; font-family: 'Segoe UI', Arial, sans-serif; }
+  }
+  @page :first {
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #1e293b;
+    font-size: 10.2pt;
+    line-height: 1.55;
+    margin: 0;
+  }
+  .cover {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 252mm;
+    padding: 10mm 4mm;
+  }
+  .cover-top { border-top: 4px solid #1d4ed8; padding-top: 14mm; }
+  .eyebrow { color: #1d4ed8; font-weight: 700; letter-spacing: 1px; font-size: 9.5pt; text-transform: uppercase; margin: 0 0 8px 0; }
+  .cover h1 { font-size: 25pt; color: #0f172a; margin: 0 0 10px 0; line-height: 1.2; }
+  .cover .subtitle { font-size: 12.5pt; color: #475569; margin: 0 0 24px 0; }
+  .meta-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+  .meta-box h3 { margin: 0 0 10px 0; font-size: 11pt; color: #1d4ed8; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 600; }
+  h2 {
+    color: #1e3a8a;
+    font-size: 14pt;
+    border-bottom: 2px solid #1d4ed8;
+    padding-bottom: 4px;
+    margin: 18px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h3 { color: #0f172a; font-size: 11.2pt; margin: 12px 0 6px 0; page-break-after: avoid; }
+  .section-break { page-break-before: always; }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 8.3pt;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+    page-break-inside: avoid;
+  }
+  figure {
+    margin: 10px 0 14px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  figure img {
+    max-width: 100%;
+    max-height: 104mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  figcaption {
+    font-size: 8.8pt;
+    color: #475569;
+    margin-top: 5px;
+    font-style: italic;
+  }
+  .qa {
+    background: #f8fafc;
+    border-left: 4px solid #1d4ed8;
+    padding: 9px 12px;
+    margin: 8px 0 12px 0;
+    border-radius: 0 6px 6px 0;
+    page-break-inside: avoid;
+  }
+  .qa strong { color: #0f172a; }
+  .badge-pass { color: #15803d; font-weight: 700; }
+  .note {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 9.3pt;
+    margin: 8px 0 12px 0;
+    page-break-inside: avoid;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="cover-top">
+    <p class="eyebrow">Practical File &amp; Lab Report</p>
+    <h1>End-to-End DevOps Deployment &amp; Observability (Localhost Edition)</h1>
+    <p class="subtitle"><strong>Course:</strong> AI316B – Software System Engineering and DevOps (B.Tech, 5th Semester)<br>
+    <strong>Project:</strong> TaskFlow (React + Express + PostgreSQL + Redis)</p>
+
+    <div class="meta-box">
+      <h3>A. Student Details</h3>
+      <table>
+        <tr><th>Student Name</th><td>Vidhu Srivastava</td><th>Roll Number</th><td>2400291530209</td></tr>
+        <tr><th>Registration No.</th><td>202401100400209</td><th>Branch &amp; Section</th><td>CSE (AIML) — Section C</td></tr>
+        <tr><th>GitHub Username</th><td>Vidhu1234-bit</td><th>Semester</th><td>5th Semester (2026–27)</td></tr>
+      </table>
+    </div>
+
+    <div class="meta-box">
+      <h3>B. Repository &amp; Setup Details</h3>
+      <table>
+        <tr><th>Starter Repo</th><td><a href="https://github.com/atindeRR/SSED-ESE-Mock" style="color:#1d4ed8; text-decoration:underline;">https://github.com/atindeRR/SSED-ESE-Mock</a></td></tr>
+        <tr><th>My Submission Repo</th><td><a href="https://github.com/Vidhu1234-bit/SSED-ESE-Mock-1-" style="color:#1d4ed8; text-decoration:underline;">https://github.com/Vidhu1234-bit/SSED-ESE-Mock-1-</a></td></tr>
+        <tr><th>GitHub Profile</th><td><a href="https://github.com/Vidhu1234-bit" style="color:#1d4ed8; text-decoration:underline;">https://github.com/Vidhu1234-bit</a></td></tr>
+        <tr><th>Branch</th><td>main</td></tr>
+        <tr><th>Tools Used</th><td>Windows 11, Docker Desktop, Docker Compose, Kind (Kubernetes), Helm v3, Terraform, Prometheus, Grafana</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div style="border-top:1px solid #cbd5e1; padding-top:10px; font-size:9.2pt; color:#64748b;">
+    Practical Submission for AI316B – Software System Engineering and DevOps.
+  </div>
+</div>
+
+<!-- SECTION 1: PROJECT OVERVIEW -->
+<h2>1. Project Overview</h2>
+<p><strong>TaskFlow</strong> is a simple full-stack task manager app. The frontend is built with React and Vite, and the backend is an Express.js API. It uses <strong>PostgreSQL</strong> to save users and tasks, and <strong>Redis</strong> to cache task lists so repeated reads are fast. The backend also has a <code>/health</code> route to check if Postgres and Redis are working, and a <code>/metrics</code> route for Prometheus.</p>
+
+<figure>
+  <svg width="680" height="190" viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#1d4ed8"/></marker></defs>
+    <rect x="18" y="30" width="110" height="52" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="73" y="53" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">User Browser</text><text x="73" y="70" text-anchor="middle" font-size="9" fill="#334155">localhost:80 / 30080</text>
+    <line x1="128" y1="56" x2="162" y2="56" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr)"/>
+    <rect x="166" y="24" width="140" height="64" rx="6" fill="#e0e7ff" stroke="#4338ca"/><text x="236" y="47" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Nginx Reverse Proxy</text><text x="236" y="63" text-anchor="middle" font-size="9" fill="#334155">React UI + /api/</text><text x="236" y="77" text-anchor="middle" font-size="9" fill="#334155">Port 80 (Public)</text>
+    <line x1="306" y1="56" x2="342" y2="56" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr)"/>
+    <rect x="346" y="24" width="145" height="64" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="418" y="47" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Express Backend</text><text x="418" y="63" text-anchor="middle" font-size="9" fill="#334155">backend:3000 (Internal)</text><text x="418" y="77" text-anchor="middle" font-size="9" fill="#334155">/api/*, /health, /metrics</text>
+    <line x1="491" y1="44" x2="532" y2="34" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="491" y1="68" x2="532" y2="78" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr)"/>
+    <rect x="536" y="14" width="126" height="40" rx="6" fill="#fef3c7" stroke="#b45309"/><text x="599" y="32" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">PostgreSQL 16</text><text x="599" y="46" text-anchor="middle" font-size="9" fill="#334155">postgres:5432 (Volume)</text>
+    <rect x="536" y="62" width="126" height="40" rx="6" fill="#fee2e2" stroke="#b91c1c"/><text x="599" y="80" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Redis 7 Cache</text><text x="599" y="94" text-anchor="middle" font-size="9" fill="#334155">redis:6379 (Internal)</text>
+    <rect x="166" y="122" width="496" height="50" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="414" y="142" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Tools Used Across the 6 Labs</text>
+    <text x="414" y="158" text-anchor="middle" font-size="9.2" fill="#334155">Local Registry (:5000) | Terraform | Kind Kubernetes (:30080) + Helm v3 | Prometheus (:9090) + Grafana (:3000)</text>
+  </svg>
+  <figcaption>Figure 1: Overall architecture of TaskFlow and the DevOps setup.</figcaption>
+</figure>
+
+<!-- LAB 1 -->
+<h2>2. Lab 1 — Docker Compose, Bridge Network &amp; Nginx</h2>
+<p>In this lab, I wrote Dockerfiles for the frontend and backend, connected all four services (<code>frontend</code>, <code>backend</code>, <code>postgres</code>, and <code>redis</code>) on a custom bridge network called <code>app-net</code>, and exposed only port 80 through Nginx so the backend and databases stay hidden from the host.</p>
+
+<h3>Dockerfiles &amp; Nginx Config</h3>
+<pre>FROM node:22-alpine AS builder
+WORKDIR /app
+COPY package.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+FROM nginx:1.27-alpine
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+CMD [&quot;nginx&quot;, &quot;-g&quot;, &quot;daemon off;&quot;]</pre>
+<pre>FROM node:22-alpine
+WORKDIR /app
+COPY package.json ./
+RUN npm install --omit=dev
+COPY src/ ./src/
+COPY db/ ./db/
+EXPOSE 3000
+CMD [&quot;node&quot;, &quot;src/server.js&quot;]</pre>
+<pre>server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location /api/ {
+    proxy_pass http://backend:3000/api/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  location /health {
+    proxy_pass http://backend:3000/health;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}</pre>
+
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab1/lab1-compose-services.png"><figcaption>Figure 2: All 4 Docker Compose containers running healthy, nginx -t passing, and /health returning 200 OK.</figcaption></figure>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab1/lab1-network.png"><figcaption>Figure 3: Custom bridge network inspection and Lab 1 verification passing (9/9).</figcaption></figure>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab1/lab1-nginx-browser.png"><figcaption>Figure 4: TaskFlow login page loading in the browser via Nginx at <a href="http://127.0.0.1:80" style="color:#1d4ed8;">http://127.0.0.1:80</a>.</figcaption></figure>
+
+<div class="qa"><strong>Q1. Why is a user-defined bridge network better than the default bridge network?</strong><br>
+On a user-defined bridge network, Docker gives built-in DNS, so containers can talk using service names like <code>backend:3000</code>, <code>postgres:5432</code>, and <code>redis:6379</code> instead of hardcoding IP addresses. It also keeps our app isolated from unrelated containers.</div>
+<div class="qa"><strong>Q2. How does Nginx work as a reverse proxy here, and why do we forward client headers?</strong><br>
+Nginx listens on port 80, serves the React files directly, and forwards <code>/api/</code> and <code>/health</code> requests to <code>backend:3000</code>. We forward <code>Host</code>, <code>X-Real-IP</code>, <code>X-Forwarded-For</code>, and <code>X-Forwarded-Proto</code> so the backend knows the real user's IP address, domain, and protocol instead of seeing Nginx's internal IP.</div>
+
+<!-- LAB 2 -->
+<div class="section-break"></div>
+<h2>3. Lab 2 — Local Container Registry &amp; VM Deployment</h2>
+<p>In this lab, I started a local Docker registry (<code>registry:2</code>) on port <code>5000</code>, built versioned <code>1.0.0</code> images for both frontend and backend, pushed them to <code>localhost:5000</code>, and checked that the registry catalog and tags were listed properly.</p>
+
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab2/lab2-registry-images.png"><figcaption>Figure 5: Local registry container running on port 5000 with ssed-frontend:1.0.0 and ssed-backend:1.0.0 pushed.</figcaption></figure>
+
+<div class="note"><strong>Note about the VM part:</strong> Both registry checks (<code>TC2.1</code> and <code>TC2.2</code>) passed. Multipass/VirtualBox is not installed on my Windows laptop, so the VM checks (<code>TC2.3–TC2.5</code>) were skipped by <code>verify.sh</code>.</div>
+
+<div class="qa"><strong>Written Question — Steps to move a local image to a running VM:</strong><br>
+First, build and tag the image with a version number (like <code>1.0.0</code>) and push it to a registry. Next, set up Docker on the Ubuntu VM and configure <code>ufw</code> to allow only SSH and port 80. Since <code>localhost</code> inside the VM means the VM itself, add the host's IP and port <code>5000</code> to the VM's <code>insecure-registries</code>, pull the images onto the VM, start frontend, backend, Postgres, and Redis on a private network (publishing only port 80), and test in the browser.</div>
+
+<!-- LAB 3 -->
+<h2>4. Lab 3 — Terraform Infrastructure as Code</h2>
+<p>In this lab, I wrote Terraform code in <code>./terraform/main.tf</code> using the <code>kreuzwerker/docker</code> provider to create a Docker network, pull the frontend image, and run a container. I tested <code>init</code>, <code>validate</code>, <code>plan</code>, <code>apply</code>, idempotency (zero drift), a label update, and finally destroyed the resources cleanly.</p>
+<pre>terraform {
+  required_version = &quot;&gt;= 1.9.0&quot;
+  required_providers {
+    docker = {
+      source  = &quot;kreuzwerker/docker&quot;
+      version = &quot;~&gt; 3.0&quot;
+    }
+  }
+}
+
+provider &quot;docker&quot; {}
+
+variable &quot;env_label&quot; {
+  description = &quot;Environment label for TaskFlow Terraform resources&quot;
+  type        = string
+  default     = &quot;lab3-iac&quot;
+}
+
+resource &quot;docker_network&quot; &quot;taskflow_net&quot; {
+  name   = &quot;taskflow-tf-net&quot;
+  driver = &quot;bridge&quot;
+
+  labels {
+    label = &quot;project&quot;
+    value = &quot;taskflow&quot;
+  }
+
+  labels {
+    label = &quot;environment&quot;
+    value = var.env_label
+  }
+}
+
+resource &quot;docker_image&quot; &quot;taskflow_frontend&quot; {
+  name         = &quot;localhost:5000/ssed-frontend:1.0.0&quot;
+  keep_locally = true
+}
+
+resource &quot;docker_container&quot; &quot;taskflow_web&quot; {
+  name  = &quot;taskflow-tf-web&quot;
+  image = docker_image.taskflow_frontend.image_id
+
+  networks_advanced {
+    name = docker_network.taskflow_net.name
+  }
+
+  ports {
+    internal = 80
+    external = 8088
+  }
+...</pre>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab3/lab3-terraform-apply.png"><figcaption>Figure 6: Terraform validate, apply, outputs, state list, and zero-drift plan check.</figcaption></figure>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab3/lab3-terraform-destroy.png"><figcaption>Figure 7: Clean Terraform destroy output saved to destroy.log and Lab 3 checks passing.</figcaption></figure>
+
+<div class="qa"><strong>Q1. How does Terraform support declarative IaC, and what do providers and the state file do?</strong><br>
+Declarative IaC means we write what we want the final setup to look like instead of writing step-by-step commands. A <strong>provider</strong> (like <code>kreuzwerker/docker</code>) knows how to talk to Docker's API to create those resources. The <strong>state file</strong> (<code>terraform.tfstate</code>) remembers what Terraform already created so it can figure out what changed next time.</div>
+<div class="qa"><strong>Q2. What happens in init, plan, apply, and destroy?</strong><br>
+<code>init</code> sets up the folder and downloads provider plugins; <code>plan</code> checks our <code>.tf</code> files against the state file and shows what will change; <code>apply</code> actually creates or updates the resources; and <code>destroy</code> removes everything tracked in the state file.</div>
+
+<!-- LAB 4 -->
+<div class="section-break"></div>
+<h2>5. Lab 4 — Kubernetes Deployment &amp; Service (Kind)</h2>
+<p>In this lab, I created a local Kubernetes cluster using <strong>Kind</strong> (<code>ssed-cluster</code>), loaded the TaskFlow images into it, and applied manifests in <code>./k8s</code> to run 3 frontend replicas behind a NodePort service (<code>30080</code>) along with the backend, Postgres, and Redis.</p>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab4/lab4-kubernetes-pods.png"><figcaption>Figure 8: Kubernetes Deployments, 3/3 Ready frontend Pods, backend/DB/Redis Pods, and Services.</figcaption></figure>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab4/lab4-pod-self-healing.png"><figcaption>Figure 9: Lab 4 verification showing Pod self-healing (recreated back to 3 replicas in 9s).</figcaption></figure>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab4/lab4-browser.png"><figcaption>Figure 10: TaskFlow UI working in the browser via Kubernetes NodePort <a href="http://127.0.0.1:30080" style="color:#1d4ed8;">http://127.0.0.1:30080</a>.</figcaption></figure>
+
+<div class="qa"><strong>Written Question — Purpose of Kubernetes manifest fields:</strong><br>
+<code>apiVersion</code> tells Kubernetes which API version to use; <code>kind</code> is the resource type (Deployment or Service); <code>metadata</code> gives the name and labels; <code>spec</code> defines the desired configuration; <code>replicas</code> sets how many Pod copies to run (3); <code>selector</code> finds which Pods belong to the Deployment or Service; <code>template</code> is the blueprint for creating each Pod; Service <code>type</code> decides how it is exposed (<code>ClusterIP</code> for internal, <code>NodePort</code> for external); <code>port</code> is the Service port; and <code>targetPort</code> is the container port where traffic is sent.</div>
+
+<!-- LAB 5 -->
+<div class="section-break"></div>
+<h2>6. Lab 5 — Helm Chart &amp; Release Management</h2>
+<p>In this lab, I packaged the Kubernetes templates into a Helm chart at <code>./helm/ssed-makeup</code> using <code>values.yaml</code> for the image tag, replica count, and service port. I ran <code>helm lint --strict</code>, installed <code>1.0.0</code> (Revision 1), upgraded to <code>2.0.0</code> (Revision 2), rolled back to Revision 1 (which created Revision 3), and uninstalled the release cleanly.</p>
+<pre>replicaCount: 3
+
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: &quot;1.0.0&quot;
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80</pre>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab5/lab5-helm-history.png"><figcaption>Figure 11: Helm strict lint, release history (Revisions 1 → 2 → 3), and Lab 5 verification (6/6 PASS).</figcaption></figure>
+
+<div class="qa"><strong>Written Question — How Helm manages install, upgrade, rollback, and uninstall:</strong><br>
+<code>helm install</code> deploys the chart for the first time as Revision 1. <code>helm upgrade</code> applies new settings or a new image tag and bumps the release to Revision 2. When we run <code>helm rollback</code> to Revision 1, Helm restores the old config but creates a new <strong>Revision 3</strong> instead of erasing history. <code>helm uninstall</code> deletes the release and all Kubernetes resources it created.</div>
+
+<!-- LAB 6 -->
+<h2>7. Lab 6 — Monitoring with Prometheus &amp; Grafana</h2>
+<p>In this lab, I set up Prometheus (<code>:9090</code>), Grafana (<code>:3000</code>), Node Exporter (<code>:9100</code>), and cAdvisor (<code>:8085</code>) on the TaskFlow Docker network. I added alert rules in <code>monitoring/alerts.yml</code>, built a 4-panel Grafana dashboard, and stopped the backend container briefly to test that the <code>TaskFlowBackendDown</code> alert actually fired.</p>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab6/lab6-prometheus-targets.png"><figcaption>Figure 12: Prometheus Targets page showing cadvisor, node-exporter, prometheus, and taskflow-backend all UP.</figcaption></figure>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab6/lab6-prometheus-alerts.png"><figcaption>Figure 13: Prometheus Alert Rules configured for latency, downtime, and 5xx errors.</figcaption></figure>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab6/lab6-grafana-dashboard.png"><figcaption>Figure 14: 4-panel Grafana dashboard showing request rate, latency, 5xx errors, and container CPU/memory.</figcaption></figure>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/lab6/lab6-incident-simulation.png"><figcaption>Figure 15: Incident simulation showing TaskFlowBackendDown firing and Lab 6 verification (5/5 PASS).</figcaption></figure>
+
+<div class="qa"><strong>Q1. Difference between Prometheus and Grafana:</strong><br>
+<strong>Prometheus</strong> collects and stores metrics from targets on a schedule, runs PromQL queries, and checks alert rules. <strong>Grafana</strong> connects to Prometheus as a data source and turns those metrics into visual graphs and dashboards.</div>
+<div class="qa"><strong>Q2. How metrics, alerts, and dashboards work together:</strong><br>
+<strong>Metrics</strong> record what the app is doing (requests, response time, errors, CPU/RAM). <strong>Alerts</strong> watch those numbers and notify us immediately when something breaks or slows down. <strong>Dashboards</strong> show everything on one screen so we can quickly see what went wrong and fix it.</div>
+
+<!-- VERIFICATION -->
+<div class="section-break"></div>
+<h2>8. Verification Results (verify.sh)</h2>
+<figure><img src="file:///C:/Users/ALOK%20YADAV/Desktop/Vidhu/SSED-ESE-Mock/evidence/verification/verification-final-report.png"><figcaption>Figure 16: Final verify.sh run summary (report.json and junit.xml saved in evidence/verification/).</figcaption></figure>
+<table>
+  <tr><th>Lab</th><th>Individual Run</th><th>Full <code>--suite all</code> Run</th><th>Notes</th></tr>
+  <tr><td>Lab 1</td><td class="badge-pass">9/9 PASS (18/18)</td><td>8/9 PASS (17/18)</td><td>TC1.7 failed in the combined run only because Grafana uses port 3000 on localhost.</td></tr>
+  <tr><td>Lab 2</td><td class="badge-pass">2/2 active PASS</td><td>2/2 PASS, 3 SKIP</td><td>Registry &amp; images passed; VM tests skipped (no Multipass/VirtualBox).</td></tr>
+  <tr><td>Lab 3</td><td class="badge-pass">5/5 active PASS</td><td>5/5 PASS, 1 SKIP</td><td>Clean destroy verified via destroy.log (TC3.5 skipped as expected).</td></tr>
+  <tr><td>Lab 4</td><td class="badge-pass">7/7 PASS (20/20)</td><td class="badge-pass">7/7 PASS (20/20)</td><td>3 replicas, NodePort :30080, and Pod self-healing passed.</td></tr>
+  <tr><td>Lab 5</td><td class="badge-pass">6/6 PASS (18/18)</td><td class="badge-pass">6/6 PASS (18/18)</td><td>Strict lint + v1→v2→rollback(Rev 3)→uninstall passed.</td></tr>
+  <tr><td>Lab 6</td><td class="badge-pass">5/5 PASS (17/17)</td><td class="badge-pass">5/5 PASS (17/17)</td><td>4 UP targets, 3 alert rules, 4-panel dashboard, and firing alert passed.</td></tr>
+</table>
+
+<h2>9. Conclusion &amp; Declaration</h2>
+<p>I completed all six labs for TaskFlow on localhost using Docker Compose, Nginx, a local registry, Terraform, Kind Kubernetes, Helm v3, Prometheus, and Grafana. Every configuration file, screenshot, and verification report has been tested and saved in <a href="https://github.com/Vidhu1234-bit/SSED-ESE-Mock-1-" style="color:#1d4ed8; text-decoration:underline;">https://github.com/Vidhu1234-bit/SSED-ESE-Mock-1-</a>.</p>
+
+<div class="meta-box" style="margin-top:14px;">
+  <h3>Declaration</h3>
+  <p>I hereby declare that this practical report has been completed by me for <strong>AI316B – Software System Engineering and DevOps</strong>. The configurations, terminal outputs, screenshots, and verification results included here are from my actual work and testing.</p>
+  <table>
+    <tr><th>Student Signature</th><td>Vidhu Srivastava</td><th>Date</th><td>December 17, 2026</td></tr>
+    <tr><th>Roll Number</th><td>2400291530209</td><th>Branch / Section</th><td>CSE (AIML) — Section C</td></tr>
+  </table>
+</div>
+
+</body>
+</html>
