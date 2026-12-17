@@ -1,0 +1,73 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "taskflow-vm"
+  config.vm.network "private_network", ip: "192.168.56.10"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "taskflow-lab2-vm"
+    vb.memory = "2048"
+    vb.cpus = 2
+  end
+
+  config.vm.synced_folder "../backend/db", "/opt/taskflow/db", create: true
+
+  config.vm.provision "shell", inline: <<-SHELL
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+
+    if ! command -v docker >/dev/null 2>&1; then
+      apt-get update -qq
+      apt-get install -y -qq docker.io ufw
+    fi
+
+    mkdir -p /etc/docker
+    cat <<'EOF' > /etc/docker/daemon.json
+{
+  "insecure-registries": ["192.168.56.1:5000"]
+}
+EOF
+    systemctl enable docker
+    systemctl restart docker
+    usermod -aG docker vagrant
+
+    ufw allow OpenSSH
+    ufw allow 80/tcp
+    ufw --force enable
+
+    docker network inspect app-net >/dev/null 2>&1 || docker network create --driver bridge app-net
+
+    docker pull 192.168.56.1:5000/ssed-backend:1.0.0
+    docker pull 192.168.56.1:5000/ssed-frontend:1.0.0
+    docker pull 192.168.56.1:5000/postgres:16-alpine
+    docker pull 192.168.56.1:5000/redis:7-alpine
+
+    docker rm -f taskflow-postgres taskflow-redis taskflow-backend taskflow-frontend >/dev/null 2>&1 || true
+
+    docker run -d --name taskflow-postgres --restart unless-stopped \
+      --network app-net --network-alias postgres \
+      -e POSTGRES_DB=taskflow \
+      -e POSTGRES_USER=taskflow_user \
+      -e POSTGRES_PASSWORD=change_this_db_password \
+      -v /opt/taskflow/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro \
+      192.168.56.1:5000/postgres:16-alpine
+
+    docker run -d --name taskflow-redis --restart unless-stopped \
+      --network app-net --network-alias redis \
+      192.168.56.1:5000/redis:7-alpine
+
+    sleep 5
+
+    docker run -d --name taskflow-backend --restart unless-stopped \
+      --network app-net --network-alias backend \
+      -e PORT=3000 \
+      -e DATABASE_URL=postgresql://taskflow_user:change_this_db_password@postgres:5432/taskflow \
+      -e REDIS_URL=redis://redis:6379 \
+      -e JWT_SECRET=replace_with_a_long_random_secret \
+      192.168.56.1:5000/ssed-backend:1.0.0
+
+    docker run -d --name taskflow-frontend --restart unless-stopped \
+      --network app-net \
+      -p 80:80 \
+      192.168.56.1:5000/ssed-frontend:1.0.0
+  SHELL
+end
