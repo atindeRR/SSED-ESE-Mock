@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssed-frontend
+  namespace: default
+  labels:
+    app: ssed-frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ssed-frontend
+  template:
+    metadata:
+      labels:
+        app: ssed-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: adityashukla139/frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          env:
+            - name: BACKEND_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-config
+                  key: BACKEND_HOST
+            - name: BACKEND_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-config
+                  key: BACKEND_PORT
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
