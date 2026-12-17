@@ -1,0 +1,4 @@
+taskflow-frontend | 192.168.56.1:5000/ssed-frontend:1.0.0 | Up 12 seconds (healthy) | 0.0.0.0:80->80/tcp, [::]:80->80/tcp
+taskflow-backend | 192.168.56.1:5000/ssed-backend:1.0.0 | Up 24 seconds (healthy) | 3000/tcp
+taskflow-redis | redis:7-alpine | Up 37 seconds | 6379/tcp
+taskflow-postgres | postgres:16-alpine | Up 43 seconds | 5432/tcp

@@ -1,0 +1,71 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "taskflow-vm"
+
+  config.vm.network "private_network", ip: "192.168.56.50"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "taskflow-lab2-vm"
+    vb.memory = "1024"
+    vb.cpus = 1
+    vb.gui = false
+  end
+
+  config.vm.provision "file", source: "../backend/db/init.sql", destination: "/tmp/init.sql"
+
+  config.vm.provision "shell", inline: <<-SHELL
+    set -euo pipefail
+    export DEBIAN_FRONTEND=noninteractive
+
+    # Authorize WSL2 SSH public key for user 'ubuntu'
+    mkdir -p /home/ubuntu/.ssh
+    chmod 700 /home/ubuntu/.ssh
+    grep -Fq "taskflow-lab2-vm" /home/ubuntu/.ssh/authorized_keys 2>/dev/null || \
+      echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJbqipxxZkkTcKDgBKnPLUhg+KRDGjURjUBZPvTT5cEd taskflow-lab2-vm" >> /home/ubuntu/.ssh/authorized_keys
+    chmod 600 /home/ubuntu/.ssh/authorized_keys
+    chown -R ubuntu:ubuntu /home/ubuntu/.ssh
+
+    # Install Docker Engine from Ubuntu packages (retry apt-get update if mirror sync hits)
+    apt-get clean
+    apt-get update -o Acquire::CompressionTypes::Order::=gz -qq || (sleep 3 && apt-get clean && apt-get update -o Acquire::CompressionTypes::Order::=gz -qq)
+    apt-get install -y -qq docker.io curl jq ufw
+    usermod -aG docker ubuntu
+
+    # Configure insecure registry for host registry (Host-Only + NAT gateway)
+    mkdir -p /etc/docker
+    cat <<'EOF' > /etc/docker/daemon.json
+{
+  "insecure-registries": ["192.168.56.1:5000", "10.0.2.2:5000"]
+}
+EOF
+    systemctl enable docker
+    systemctl restart docker
+
+    # Configure UFW firewall: allow only SSH and HTTP (80)
+    ufw allow OpenSSH
+    ufw allow 80/tcp
+    ufw --force enable
+
+    # Prepare TaskFlow runtime directory and credentials
+    mkdir -p /opt/taskflow
+    cp /tmp/init.sql /opt/taskflow/init.sql
+    chown -R ubuntu:ubuntu /opt/taskflow
+    if [ ! -f /opt/taskflow/.env ]; then
+      DB_PASS=$(openssl rand -hex 16)
+      JWT_SEC=$(openssl rand -hex 32)
+      cat <<EOF > /opt/taskflow/.env
+POSTGRES_DB=taskflow
+POSTGRES_USER=taskflow_user
+POSTGRES_PASSWORD=${DB_PASS}
+DATABASE_URL=postgresql://taskflow_user:${DB_PASS}@postgres:5432/taskflow
+REDIS_URL=redis://redis:6379
+JWT_SECRET=${JWT_SEC}
+PORT=3000
+EOF
+      chmod 600 /opt/taskflow/.env
+    fi
+  SHELL
+end

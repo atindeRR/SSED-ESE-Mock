@@ -1,0 +1,39 @@
+The push refers to repository [localhost:5000/ssed-backend]
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+9cc89d79233c: Waiting
+25ad975b7712: Waiting
+9cc89d79233c: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+9cc89d79233c: Waiting
+da0a1c98e295: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+9cc89d79233c: Waiting
+25ad975b7712: Waiting
+9cc89d79233c: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+9cc89d79233c: Waiting
+b010ad9adf5f: Waiting
+9cc89d79233c: Pushed
+44136fa355b3: Mounted from ssed-frontend
+07166fb821a8: Waiting
+b010ad9adf5f: Pushed
+17a6a7ad179e: Pushed
+da0a1c98e295: Pushed
+07166fb821a8: Pushed
+34f7e5454db8: Pushed
+12691a09a807: Waiting
+7c36497ddd45: Pushed
+12691a09a807: Pushed
+25ad975b7712: Pushed
+1.0.0: digest: sha256:c84017ae90e842028a5980c062f6878c253f707a08034799baf5812b0380c248 size: 856

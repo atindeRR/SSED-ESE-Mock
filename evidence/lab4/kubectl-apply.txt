@@ -1,0 +1,13 @@
+deployment.apps/ssed-backend created
+service/ssed-backend-svc created
+configmap/taskflow-config created
+configmap/taskflow-db-init created
+configmap/taskflow-nginx-config created
+deployment.apps/ssed-frontend created
+service/ssed-frontend-svc created
+persistentvolumeclaim/taskflow-pg-pvc created
+deployment.apps/ssed-postgres created
+service/postgres created
+deployment.apps/ssed-redis created
+service/redis created
+secret/taskflow-secret created

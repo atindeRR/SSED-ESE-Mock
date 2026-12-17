@@ -1,0 +1,27 @@
+[INFO]  Starting TaskFlow (SSED-ESE-Mock) Verification Framework v2.3.0-localhost (run=ssed-verify-20261216-205709)
+[INFO]  Suites=lab5 | Destructive=true | Strict=true | Timeout=90s
+
+======================================================================
+  SUITE 5: Lab 5 — Helm Chart Templating & Release Lifecycle Pipeline
+======================================================================
+  [PASS] TC5.1  ( 2/ 2 pts |  2369ms) Helm chart layout valid & passes 'helm lint --strict'
+         | Helm chart structure valid and passed 'helm lint --strict'
+  [PASS] TC5.2  ( 4/ 4 pts |  2890ms) Anti-hardcoding: --set overrides dynamically render templates
+         | Dynamic Go templating verified for tag, replicas, and service port
+  [PASS] TC5.3  ( 3/ 3 pts | 50007ms) Lifecycle [1/4]: Install v1 in sandbox creates Revision 1
+         | Sandbox install succeeded (ns=ssed-helm-205709-14546, Revision 1, tag=1.0.0)
+  [FAIL] TC5.4  ( 0/ 3 pts | 90198ms) Lifecycle [2/4]: Atomic upgrade to v2 creates Revision 2
+         ↳ TIMEOUT after 90s 
+         | TIMEOUT after 90s
+  [FAIL] TC5.5  ( 0/ 3 pts |  4212ms) Lifecycle [3/4]: Rollback to v1 creates monotonic Revision 3
+         ↳ ASSERTION FAILED: Rollback must create a new monotonic Revision 3 (not overwrite Revision 1) (expected='3', actual='4') 
+         | ASSERTION FAILED: Rollback must create a new monotonic Revision 3 (not overwrite Revision 1) (expected='3', actual='4')
+  [PASS] TC5.6  ( 3/ 3 pts | 11498ms) Lifecycle [4/4]: Uninstall cleanly removes all K8s orphans
+         | Sandbox uninstall cleanly purged release and all Kubernetes resources (0 orphans)
+
+======================================================================
+  FINAL VERIFICATION SCORECARD (ssed-verify-20261216-205709)
+======================================================================
+  Passed : 4   |   Failed : 2   |   Skipped : 0
+  Score  : 12 / 18 points (66%)
+======================================================================

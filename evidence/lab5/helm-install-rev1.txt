@@ -1,0 +1,6 @@
+NAME: ssed-release
+LAST DEPLOYED: Wed Dec 16 20:33:06 2026
+NAMESPACE: helm-demo
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None

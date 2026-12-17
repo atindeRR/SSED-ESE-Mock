@@ -1,0 +1,7 @@
+Release "ssed-release" has been upgraded. Happy Helming!
+NAME: ssed-release
+LAST DEPLOYED: Wed Dec 16 20:33:58 2026
+NAMESPACE: helm-demo
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None

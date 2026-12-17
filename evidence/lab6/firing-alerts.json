@@ -1,0 +1,23 @@
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "TaskFlowBackendDown",
+          "instance": "backend:3000",
+          "job": "taskflow-backend",
+          "service": "taskflow-backend",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "Prometheus failed to scrape backend:3000/metrics for more than 5s.",
+          "summary": "TaskFlow backend target is DOWN"
+        },
+        "state": "firing",
+        "activeAt": "2026-12-16T20:41:23.455792443Z",
+        "value": "0e+00"
+      }
+    ]
+  }
+}

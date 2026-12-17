@@ -7,3 +7,7 @@ dist/
 crash.log
 report.json
 junit.xml
+.vagrant/
+*.vdi
+*.vmdk
+*.ovf

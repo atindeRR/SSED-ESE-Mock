@@ -1,0 +1,74 @@
+The push refers to repository [localhost:5000/ssed-frontend]
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+ca396dc650fc: Waiting
+61ca4f733c80: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Waiting
+d7e507024086: Waiting
+197eb75867ef: Waiting
+44136fa355b3: Already exists
+ca396dc650fc: Waiting
+61ca4f733c80: Layer already exists
+f18232174bc9: Layer already exists
+b464cfdf2a63: Layer already exists
+81bd8ed7ec67: Waiting
+d7e507024086: Layer already exists
+197eb75867ef: Layer already exists
+34a64644b756: Layer already exists
+ca396dc650fc: Waiting
+39c2ddfd6010: Waiting
+51dd02ac8d09: Waiting
+8be39b97cc43: Waiting
+81bd8ed7ec67: Layer already exists
+39c2ddfd6010: Layer already exists
+51dd02ac8d09: Layer already exists
+8be39b97cc43: Pushed
+ca396dc650fc: Pushed
+2.0.0: digest: sha256:a9a542150113b62726e14b777d7d4f691c1d5105302c4fa2ba6df88a1143ba32 size: 856

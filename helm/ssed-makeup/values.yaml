@@ -1,0 +1,51 @@
+replicaCount: 3
+
+image:
+  repository: localhost:5000/ssed-frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 80
+  nodePort: null
+
+backend:
+  replicaCount: 1
+  image:
+    repository: localhost:5000/ssed-backend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3000
+
+postgres:
+  image: postgres:16-alpine
+  pullPolicy: IfNotPresent
+  db: taskflow
+  user: taskflow_user
+  password: taskflow_helm_local_dev_pw
+
+redis:
+  image: redis:7-alpine
+  pullPolicy: IfNotPresent
+
+jwtSecret: taskflow_helm_local_dev_jwt_secret_change_in_prod
+
+resources:
+  frontend:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  backend:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi

@@ -1,0 +1,6 @@
+NAME                ENDPOINTS                                   AGE
+kubernetes          172.25.0.2:6443                             5m46s
+postgres            10.244.0.11:5432                            54s
+redis               10.244.0.9:6379                             53s
+ssed-backend-svc    10.244.0.5:3000                             57s
+ssed-frontend-svc   10.244.0.6:80,10.244.0.7:80,10.244.0.8:80   55s

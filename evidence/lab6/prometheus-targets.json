@@ -1,0 +1,25 @@
+{
+  "status": "success",
+  "targets": [
+    {
+      "job": "cadvisor",
+      "health": "up",
+      "lastError": ""
+    },
+    {
+      "job": "node-exporter",
+      "health": "up",
+      "lastError": ""
+    },
+    {
+      "job": "prometheus",
+      "health": "up",
+      "lastError": ""
+    },
+    {
+      "job": "taskflow-backend",
+      "health": "up",
+      "lastError": ""
+    }
+  ]
+}

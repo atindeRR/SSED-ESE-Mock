@@ -1,0 +1,3 @@
+app_url = "http://127.0.0.1:8088"
+frontend_container_id = "cb0c4faf60723bce7605f1bad983f89b35111c78441056b8843b19c51cd3e6b9"
+network_name = "taskflow-tf-net"
