@@ -1,0 +1,5 @@
+TaskFlow Helm release "{{ .Release.Name }}" has been deployed into namespace "{{ .Release.Namespace }}".
+
+Get the application URL by running:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "ssed-makeup.fullname" . }}-svc 8081:{{ .Values.service.port }}
+  Then open http://localhost:8081

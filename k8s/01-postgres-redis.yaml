@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  labels:
+    app: taskflow
+    tier: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taskflow
+      tier: database
+  template:
+    metadata:
+      labels:
+        app: taskflow
+        tier: database
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: taskflow-config
+            - secretRef:
+                name: taskflow-secret
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "taskflow_user", "-d", "taskflow"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app: taskflow
+    tier: database
+spec:
+  type: ClusterIP
+  selector:
+    app: taskflow
+    tier: database
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels:
+    app: taskflow
+    tier: cache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taskflow
+      tier: cache
+  template:
+    metadata:
+      labels:
+        app: taskflow
+        tier: cache
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels:
+    app: taskflow
+    tier: cache
+spec:
+  type: ClusterIP
+  selector:
+    app: taskflow
+    tier: cache
+  ports:
+    - port: 6379
+      targetPort: 6379

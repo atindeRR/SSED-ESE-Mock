@@ -1,0 +1,72 @@
+name: SSED DevOps Labs CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify-labs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+
+      - name: Install jq & PyYAML
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq curl python3-yaml
+
+      - name: Lab 1 — Build & Verify Docker Compose + Nginx
+        run: |
+          cp .env.example .env
+          chmod +x verify.sh
+          docker compose up -d --build
+          sleep 5
+          ./verify.sh -c verify.env --suite lab1 --strict -v
+          docker compose down -v
+
+      - name: Lab 3 — Terraform fmt, init & validate
+        run: |
+          terraform -chdir=./terraform fmt -check -recursive
+          terraform -chdir=./terraform init -backend=false -input=false
+          terraform -chdir=./terraform validate
+
+      - name: Lab 4 & Lab 6 — Validate YAML & JSON manifests
+        run: |
+          python3 -c '
+          import glob, json, yaml
+          for path in sorted(glob.glob("k8s/*.yaml") + glob.glob("monitoring/*.yml") + glob.glob("monitoring/grafana/provisioning/**/*.yml", recursive=True)):
+              with open(path) as f:
+                  list(yaml.safe_load_all(f))
+              print("YAML OK:", path)
+          with open("monitoring/grafana/dashboards/taskflow-overview.json") as f:
+              data = json.load(f)
+          assert len(data["panels"]) >= 4
+          print("JSON OK: monitoring/grafana/dashboards/taskflow-overview.json")
+          '
+
+      - name: Lab 5 — Helm strict lint & parameterization check
+        run: |
+          helm lint --strict ./helm/ssed-makeup
+          rendered=$(helm template ssed-test ./helm/ssed-makeup --set image.tag=verify-tag-999 --set replicaCount=7 --set service.port=18443)
+          grep -Fq "verify-tag-999" <<<"$rendered"
+          grep -Eq "replicas:[[:space:]]*7" <<<"$rendered"
+          grep -Eq "port:[[:space:]]*18443" <<<"$rendered"
+
+      - name: Security & Secret Scan
+        run: |
+          ./verify.sh -c verify.env --suite lab3 --strict -v
+          ! grep -rnE '(AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY)' . --exclude-dir=.git --exclude-dir=.terraform --exclude=verify.sh
