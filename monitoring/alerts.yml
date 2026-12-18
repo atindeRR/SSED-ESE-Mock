@@ -1,0 +1,24 @@
+groups:
+  - name: taskflow-alerts
+    rules:
+      - alert: HighLatencySlowResponses
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le)) > 0.5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 response time above 500ms"
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend target is down"
+      - alert: HighHttpErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[1m])) > 0.1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx error rate is elevated"
